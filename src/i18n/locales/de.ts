@@ -1,0 +1,99 @@
+//! Auto generated file, changes to this file will get replaced on next update
+export default {
+  Shared: {
+    navigation_button_next: 'Weiter',
+    navigation_button_previous: 'Zurück',
+    Timestamp: {
+      'hour#one': '{count} stunde',
+      'hour#other': '{count} stunden',
+      'minute#one': '{count} minute',
+      'minute#other': '{count} minuten',
+      join_word: 'und',
+      hour: '{count} stunden',
+      minute: '{count} minuten',
+      'minute_label#one': 'minute',
+      'minute_label#zero': 'minuten',
+      'minute_label#other': 'minuten',
+      minute_label: 'minuten'
+    },
+    jump_back_button_label: 'Bearbeiten',
+    Breadcrumbs: {
+      root: 'Home',
+      account: 'Account',
+      'not-allowed': 'Nicht erlaubt'
+    }
+  },
+  Home: {},
+  Components: {
+    ConfirmationDialog: {
+      default_title: 'Bist du absolut sicher?',
+      default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \n' +
+        'Dadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.',
+      default_cancel_label: 'Abbrechen',
+      default_confirm_label: 'Weiter'
+    },
+    DataTable: {
+      Pagination: {
+        current_page_label: 'Seite {page} von {total}',
+        selection_label: '{selected} von {total} Zeilen ausgewählt.',
+        sr_only: {
+          go_first_page: 'Gehe zur ersten Seite',
+          go_last_page: 'Gehe zur letzten Seite',
+          go_next_page: 'Gehe zur nächsten Seite',
+          go_previous_page: 'Gehe zur vorherigen Seite'
+        }
+      },
+      customize_columns_label_long: 'Spalten anpassen',
+      customize_columns_label_short: 'Spalten',
+      no_results_label: 'Keine Ergebnisse.',
+      page_size_label: 'Zeilen pro Seite',
+      Sorting: {
+        ascending_order_label: 'Aufsteigend sortieren',
+        ascending_order_title: 'Zeilen in aufsteigender Reihenfolge sortieren',
+        descending_order_label: 'Absteigend sortieren',
+        descending_order_title: 'Zeilen in absteigender Reihenfolge sortieren',
+        reset_sorting_label: 'Sortierung entfernen',
+        reset_sorting_disabled_tooltip: 'Diese Spalte wird derzeit nicht sortiert.',
+        column_sort_button_aria_label: 'Sortieren nach {columnId}',
+        dropdown_sr_only_trigger_label: 'Sortiermenü öffnen'
+      }
+    },
+    Field: {
+      Input: {
+        aria_label: '{name} eingabe'
+      }
+    }
+  },
+  AccountPage: {
+    LinkAccountSection: {
+      description: 'Um Ihre Daten nach dem Abmelden oder Schließen dieses Tabs zu behalten, können Sie sich über einen sozialen Anbieter wie Google oder GitHub anmelden.',
+      title: 'Verknüpfen Sie Ihr Konto'
+    },
+    signout_button_label: 'Abmelden',
+    signout_delete_notice: 'Daten löschen',
+    title: 'Kontoinformationen'
+  },
+  schemas: {
+    Authentication: {
+      email: {
+        email_constraint_message: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.'
+      },
+      password: {
+        'min_constraint_message#one': 'Das Passwort muss mindestens {count} Zeichen lang sein.',
+        'min_constraint_message#other': 'Das Passwort muss mindestens {count} Zeichen lang sein.',
+        min_constraint_message: 'Das Passwort muss mindestens {count} Zeichen lang sein.'
+      },
+      name: {
+        'min_constraint_message#one': 'Der Name muss mindestens {count} Zeichen lang sein.',
+        'min_constraint_message#other': 'Der Name muss mindestens {count} Zeichen lang sein.',
+        min_constraint_message: 'Der Name muss mindestens {count} Zeichen lang sein.'
+      }
+    },
+    Shared: {
+      date_nan_time: 'Ungültiger Datumswert angegeben',
+      number: {
+        positive: 'Diese Zahl muss größer als 0 sein'
+      }
+    }
+  }
+} as const
