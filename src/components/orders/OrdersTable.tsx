@@ -19,6 +19,31 @@ const views = ['all', 'unfulfilled', 'unpaid', 'open', 'closed', 'localDelivery'
 type View = (typeof views)[number]
 const fulfilled = (order: OrderRow) => ['shipped', 'delivered', 'no-shipping-needed'].includes(order.fulfillment)
 
+const statusTones = {
+  success: 'border-success/30 bg-success/10 text-success-700 dark:text-success-300',
+  waiting: 'border-warning/30 bg-warning/10 text-warning-700 dark:text-warning-200',
+  ready: 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-400/30 dark:bg-blue-400/10 dark:text-blue-300',
+  transit: 'border-cyan-300 bg-cyan-50 text-cyan-800 dark:border-cyan-400/30 dark:bg-blue-500/10 dark:text-blue-400',
+  partial: 'border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-400/30 dark:bg-orange-400/10 dark:text-orange-300',
+  refunded: 'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300',
+  failed: 'border-destructive/30 bg-destructive/10 text-destructive',
+  neutral: 'border-ring-subtle bg-muted text-muted-foreground',
+}
+const statusStyles: Record<string, string> = {
+  'paid': statusTones.success,
+  'delivered': statusTones.success,
+  'pending': statusTones.waiting,
+  'not-shipped': statusTones.waiting,
+  'ready-for-shipping': statusTones.ready,
+  'shipped': statusTones.transit,
+  'partially-shipped': statusTones.partial,
+  'refunded': statusTones.refunded,
+  'failed': statusTones.failed,
+  'cancelled': statusTones.neutral,
+  'trash': statusTones.neutral,
+  'no-shipping-needed': statusTones.neutral,
+}
+
 function Filter({
   label,
   value,
@@ -159,16 +184,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
       accessorKey: 'payment',
       header: t('payment'),
       cell: ({ row }) => (
-        <Badge
-          variant='outline'
-          className={cn(
-            'rounded-sm px-1.5 py-0 text-xs',
-            row.original.payment === 'paid'
-              ? 'border-success/30 bg-success/10 text-success-700 dark:text-success-300'
-              : row.original.payment === 'pending'
-                ? 'border-warning/30 bg-warning/10 text-warning-700 dark:text-warning-200'
-                : 'border-destructive/30 bg-destructive/10 text-destructive',
-          )}>
+        <Badge variant='outline' className={cn('rounded-sm px-1.5 py-0 text-xs', statusStyles[row.original.payment] || statusTones.neutral)}>
           {paymentLabel(row.original.payment)}
         </Badge>
       ),
@@ -190,16 +206,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
       accessorKey: 'fulfillment',
       header: t('fulfillment'),
       cell: ({ row }) => (
-        <Badge
-          variant='outline'
-          className={cn(
-            'gap-1.5 rounded-sm px-1.5 py-0 text-xs',
-            ['cancelled', 'refunded', 'failed', 'trash'].includes(row.original.fulfillment)
-              ? 'border-destructive/30 text-destructive'
-              : fulfilled(row.original)
-                ? 'border-success/30 text-success-700 dark:text-success-300'
-                : 'border-warning/30 text-warning-700 dark:text-warning-200',
-          )}>
+        <Badge variant='outline' className={cn('gap-1.5 rounded-sm px-1.5 py-0 text-xs', statusStyles[row.original.fulfillment] || statusTones.neutral)}>
           <span aria-hidden='true' className='size-1.5 rounded-full bg-current' />
           {fulfillmentLabel(row.original.fulfillment)}
         </Badge>
