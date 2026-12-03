@@ -115,6 +115,7 @@ export default {
     paymentMethod: 'Zahlungsart',
     fulfillment: 'Versandstatus',
     trackingNumber: 'Sendungsnummer',
+    openTracking: 'Sendung {number} verfolgen (öffnet in einem neuen Tab)',
     paid: 'Bezahlt',
     pending: 'Ausstehend',
     failed: 'Fehlgeschlagen',
