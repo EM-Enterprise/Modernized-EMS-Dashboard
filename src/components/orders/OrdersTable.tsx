@@ -263,8 +263,8 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
     <section aria-label={t('title')} className='min-w-0'>
       <Tabs value={view} onValueChange={(value) => setView(value as View)} className='gap-4'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
-          <div className='max-w-full overflow-x-auto'>
-            <TabsList aria-label={t('views')} className='gap-1 bg-transparent p-0'>
+          <div className='-m-1 max-w-full overflow-x-auto p-1'>
+            <TabsList aria-label={t('views')} className='flex gap-1 bg-transparent p-0'>
               {views.map((value) => (
                 <TabsTrigger key={value} value={value} className='px-3'>
                   {t(value)}
