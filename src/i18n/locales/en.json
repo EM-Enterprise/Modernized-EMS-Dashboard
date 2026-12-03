@@ -188,5 +188,18 @@
     "notFound": "Order not found",
     "notFoundDescription": "This order does not exist or is no longer available.",
     "loading": "Loading order details…"
+  },
+  "OrderActions": {
+    "menu": "Actions",
+    "customers_section_title": "Customer",
+    "invoices_section_title": "Invoice",
+    "draftInvoice": "Draft invoice",
+    "createCustomer": "Create customer in hellocash",
+    "parkInvoice": "Park invoice",
+    "refreshStatus": "Refresh",
+    "createCustomer_card_label": "Register customer",
+    "parkInvoice_card_label": "Register invoice",
+    "notChecked": "Not yet",
+    "placeholder": "{action} — order #{number}. This is a placeholder; no register action has been performed."
   }
 }

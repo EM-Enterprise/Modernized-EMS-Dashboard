@@ -28,7 +28,8 @@ export default {
   Components: {
     ConfirmationDialog: {
       default_title: 'Bist du absolut sicher?',
-      default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \nDadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.',
+      default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \n' +
+        'Dadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.',
       default_cancel_label: 'Abbrechen',
       default_confirm_label: 'Weiter'
     },
@@ -189,5 +190,18 @@ export default {
     notFound: 'Bestellung nicht gefunden',
     notFoundDescription: 'Diese Bestellung existiert nicht oder ist nicht mehr verfügbar.',
     loading: 'Bestelldetails werden geladen…'
+  },
+  OrderActions: {
+    menu: 'Aktionen',
+    customers_section_title: 'Kunde',
+    invoices_section_title: 'Rechnung',
+    draftInvoice: 'Rechnung parken',
+    createCustomer: 'Kunde in Hellocash anlegen',
+    parkInvoice: 'Rechnung parken',
+    refreshStatus: 'Aktualisieren',
+    createCustomer_card_label: 'Hellocash Kunde',
+    parkInvoice_card_label: 'Rechnung geparkt',
+    notChecked: 'Nein',
+    placeholder: '{action} — Bestellung #{number}. Dies ist ein Platzhalter; es wurde keine Kassenaktion ausgeführt.'
   }
 } as const
