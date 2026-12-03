@@ -215,7 +215,18 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
             {row.original.tracking.map((tracking) => (
               <span key={tracking.id} className='inline-flex items-center gap-2'>
                 <Package aria-hidden='true' className='size-3.5' />
-                {tracking.number}
+                {tracking.url ? (
+                  <a
+                    href={tracking.url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    aria-label={t('openTracking', { number: tracking.number })}
+                    className='rounded-sm underline decoration-ring-subtle underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'>
+                    {tracking.number}
+                  </a>
+                ) : (
+                  tracking.number
+                )}
               </span>
             ))}
           </div>
