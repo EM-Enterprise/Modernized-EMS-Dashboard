@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type RowSelectionState, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Hash, Layers, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
-import { Badge } from '@/src/components/shadcn/badge'
+import Link from 'next/link'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { Checkbox } from '@/src/components/shadcn/checkbox'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/src/components/shadcn/dropdown-menu'
@@ -12,37 +12,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/shadcn/tabs'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
-import { cn } from '@/src/lib/Shared/utils'
 import type { OrderRow } from './order-row'
+import OrderStatusBadge, { orderStatusLabelKey } from './OrderStatusBadge'
 
 const views = ['all', 'unfulfilled', 'unpaid', 'open', 'closed', 'localDelivery'] as const
 type View = (typeof views)[number]
 const fulfilled = (order: OrderRow) => ['shipped', 'delivered', 'no-shipping-needed'].includes(order.fulfillment)
-
-const statusTones = {
-  success: 'border-success/30 bg-success/10 text-success-700 dark:text-success-300',
-  waiting: 'border-warning/30 bg-warning/10 text-warning-700 dark:text-warning-200',
-  ready: 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-400/30 dark:bg-blue-400/10 dark:text-blue-300',
-  transit: 'border-cyan-300 bg-cyan-50 text-cyan-800 dark:border-cyan-400/30 dark:bg-blue-500/10 dark:text-blue-400',
-  partial: 'border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-400/30 dark:bg-orange-400/10 dark:text-orange-300',
-  refunded: 'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300',
-  failed: 'border-destructive/30 bg-destructive/10 text-destructive',
-  neutral: 'border-ring-subtle bg-muted text-muted-foreground',
-}
-const statusStyles: Record<string, string> = {
-  'paid': statusTones.success,
-  'delivered': statusTones.success,
-  'pending': statusTones.waiting,
-  'not-shipped': statusTones.waiting,
-  'ready-for-shipping': statusTones.ready,
-  'shipped': statusTones.transit,
-  'partially-shipped': statusTones.partial,
-  'refunded': statusTones.refunded,
-  'failed': statusTones.failed,
-  'cancelled': statusTones.neutral,
-  'trash': statusTones.neutral,
-  'no-shipping-needed': statusTones.neutral,
-}
 
 function Filter({
   label,
@@ -88,44 +63,8 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
   const [selection, setSelection] = useState<RowSelectionState>({})
 
   const paymentLabel = (value: string) => {
-    switch (value) {
-      case 'paid':
-        return t('paid')
-      case 'failed':
-        return t('failed')
-      case 'refunded':
-        return t('refunded')
-      case 'cancelled':
-        return t('cancelled')
-      default:
-        return t('pending')
-    }
-  }
-  const fulfillmentLabel = (value: string) => {
-    switch (value) {
-      case 'shipped':
-        return t('fulfilled')
-      case 'delivered':
-        return t('delivered')
-      case 'no-shipping-needed':
-        return t('noShipping')
-      case 'not-shipped':
-        return t('unfulfilled')
-      case 'partially-shipped':
-        return t('partial')
-      case 'ready-for-shipping':
-        return t('ready')
-      case 'cancelled':
-        return t('cancelled')
-      case 'refunded':
-        return t('refunded')
-      case 'failed':
-        return t('failed')
-      case 'trash':
-        return t('trash')
-      default:
-        return value
-    }
+    const key = orderStatusLabelKey(value)
+    return key ? t(key) : value
   }
 
   const filtered = useMemo(() => {
@@ -163,7 +102,17 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
       ),
       cell: ({ row }) => <Checkbox aria-label={t('selectOrder', { number: row.original.number })} checked={row.getIsSelected()} onCheckedChange={(checked) => row.toggleSelected(!!checked)} />,
     },
-    { accessorKey: 'number', header: t('orderId'), cell: ({ row }) => <span className='font-medium text-foreground'>{row.original.number}</span> },
+    {
+      accessorKey: 'number',
+      header: t('orderId'),
+      cell: ({ row }) => (
+        <Link
+          href={`/${locale}/orders/${row.original.id}`}
+          className='rounded-sm font-medium text-foreground underline decoration-ring-subtle underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'>
+          {row.original.number}
+        </Link>
+      ),
+    },
     { accessorKey: 'customer', header: t('customer'), cell: ({ row }) => <span className='text-foreground'>{row.original.customer || t('guest')}</span> },
     {
       accessorKey: 'total',
@@ -183,11 +132,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
     {
       accessorKey: 'payment',
       header: t('payment'),
-      cell: ({ row }) => (
-        <Badge variant='outline' className={cn('rounded-sm px-1.5 py-0 text-xs', statusStyles[row.original.payment] || statusTones.neutral)}>
-          {paymentLabel(row.original.payment)}
-        </Badge>
-      ),
+      cell: ({ row }) => <OrderStatusBadge status={row.original.payment} />,
     },
     {
       accessorKey: 'paymentMethodTitle',
@@ -205,12 +150,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
     {
       accessorKey: 'fulfillment',
       header: t('fulfillment'),
-      cell: ({ row }) => (
-        <Badge variant='outline' className={cn('gap-1.5 rounded-sm px-1.5 py-0 text-xs', statusStyles[row.original.fulfillment] || statusTones.neutral)}>
-          <span aria-hidden='true' className='size-1.5 rounded-full bg-current' />
-          {fulfillmentLabel(row.original.fulfillment)}
-        </Badge>
-      ),
+      cell: ({ row }) => <OrderStatusBadge status={row.original.fulfillment} dot />,
     },
     {
       id: 'tracking',

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Slot } from '@radix-ui/react-slot'
+import { Slot, Slottable } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { LoaderCircleIcon } from 'lucide-react'
 import { cn } from '@/lib/Shared/utils'
@@ -67,7 +67,7 @@ function Button({ className, variant, size, isLoading, children, asChild, ...pro
   return (
     <Comp data-slot='button' className={cn(buttonVariants({ variant, size, className }))} {...props}>
       {isLoading ? LoadingIndicator : null}
-      {children}
+      <Slottable>{children}</Slottable>
     </Comp>
   )
 }
