@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadc
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import type { OrderDetailsData } from './order-details'
+import { OrderActionButton, OrderActionsMenu, RegisterActionPlaceholder, useOrderActions } from './OrderActions'
 import OrderStatusBadge from './OrderStatusBadge'
 
 function Section({ title, icon: Icon, children }: { title: string; icon: typeof Package; children: ReactNode }) {
@@ -28,9 +29,10 @@ function Section({ title, icon: Icon, children }: { title: string; icon: typeof 
 }
 
 export default function OrderDetails({ order }: { order: OrderDetailsData }) {
-  const t = useScopedI18n('OrderDetails')
   const shared = useScopedI18n('Orders')
+  const t = useScopedI18n('OrderDetails')
   const locale = useCurrentLocale()
+  const actions = useOrderActions(order)
   const base = `/${locale}/orders`
   const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: order.currency }).format(value)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
@@ -91,9 +93,14 @@ export default function OrderDetails({ order }: { order: OrderDetailsData }) {
             {t('placedOn')} <time dateTime={order.date}>{order.dateLabel}</time>
           </p>
         </div>
-        <Button asChild variant='outline' size='sm'>
-          <Link href={base}>{t('allOrders')}</Link>
-        </Button>
+        <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
+          <Button asChild variant='outline' size='sm'>
+            <Link href={base}>{t('allOrders')}</Link>
+          </Button>
+          <OrderActionButton action={actions.draftInvoice} primary />
+          <OrderActionButton action={actions.refreshStatus} />
+          <OrderActionsMenu actions={actions} />
+        </div>
       </header>
 
       <div className='grid gap-3 sm:grid-cols-3'>
@@ -263,6 +270,7 @@ export default function OrderDetails({ order }: { order: OrderDetailsData }) {
                   <p className='text-sm/relaxed text-muted-foreground'>{t('guestHistory')}</p>
                 )}
               </div>
+              <RegisterActionPlaceholder kind='customer' actions={actions} />
             </div>
           </Section>
 
@@ -279,6 +287,9 @@ export default function OrderDetails({ order }: { order: OrderDetailsData }) {
             <div className='mt-5 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm'>
               <span className='text-muted-foreground'>{order.paymentMethodTitle || '—'}</span>
               <OrderStatusBadge status={order.payment} />
+            </div>
+            <div className='mt-4'>
+              <RegisterActionPlaceholder kind='invoice' actions={actions} />
             </div>
           </Section>
 

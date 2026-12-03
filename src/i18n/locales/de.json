@@ -188,5 +188,18 @@
     "notFound": "Bestellung nicht gefunden",
     "notFoundDescription": "Diese Bestellung existiert nicht oder ist nicht mehr verfügbar.",
     "loading": "Bestelldetails werden geladen…"
+  },
+  "OrderActions": {
+    "menu": "Aktionen",
+    "customers_section_title": "Kunde",
+    "invoices_section_title": "Rechnung",
+    "draftInvoice": "Rechnung parken",
+    "createCustomer": "Kunde in Hellocash anlegen",
+    "parkInvoice": "Rechnung parken",
+    "refreshStatus": "Aktualisieren",
+    "createCustomer_card_label": "Hellocash Kunde",
+    "parkInvoice_card_label": "Rechnung geparkt",
+    "notChecked": "Nein",
+    "placeholder": "{action} — Bestellung #{number}. Dies ist ein Platzhalter; es wurde keine Kassenaktion ausgeführt."
   }
 }
