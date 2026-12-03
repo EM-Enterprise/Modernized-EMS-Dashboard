@@ -38,7 +38,7 @@ function Filter({
         <Icon aria-hidden='true' className='size-3.5' />
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent side='bottom' avoidCollisions collisionPadding={8}>
         <SelectItem value='all'>{label}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
