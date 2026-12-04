@@ -179,8 +179,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(react@19.2.4)
       '@em-enterprise/hellocash-api':
-        specifier: ^2.0.2
-        version: 2.0.2(supports-color@7.2.0)(typescript@5.9.3)
+        specifier: 2.2.0
+        version: 2.2.0(supports-color@7.2.0)(typescript@5.9.3)
       '@em-enterprise/woocommerce-utils':
         specifier: ^1.3.0
         version: 1.3.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
@@ -768,8 +768,8 @@ packages:
     peerDependencies:
       typescript: ^2 || ^3
 
-  '@em-enterprise/hellocash-api@2.0.2':
-    resolution: {integrity: sha512-LmWbLYXfXVuwOuwjnGccU1sqCF2noymAZCwj/R95+rC8Tl0+z7cwb2ZyOlLafWedHevukMXxdksDSvUGXiYavA==, tarball: https://npm.pkg.github.com/download/@em-enterprise/hellocash-api/2.0.2/8b455646ee68ed2261f1f75c9c6bb5daafb1941c}
+  '@em-enterprise/hellocash-api@2.2.0':
+    resolution: {integrity: sha512-7h8iQJuAHPultDGUZzelyZfWmuciZliLo7flk70XRINVw4B/uag5oBIbb5ugcpdFDzUAYoSincmycLXCmREIFw==, tarball: https://npm.pkg.github.com/download/@em-enterprise/hellocash-api/2.2.0/f3e21febc2700cf06cdff700c55a04b9bcc8dca4}
 
   '@em-enterprise/woocommerce-utils@1.3.0':
     resolution: {integrity: sha512-1zhUzz6jotCEgKnTYJsuF/ukYeactbWLpsPK9A5H5rWqOg+XmjerA1M9cBOGrEQE1b1mIggF7JJ4I8Ag5ux/pg==, tarball: https://npm.pkg.github.com/download/@em-enterprise/woocommerce-utils/1.3.0/9765b89a64ea86c0efc8934b36e1efe1f9a7e153}
@@ -6830,7 +6830,7 @@ snapshots:
       escodegen-wallaby: 1.6.45
       estraverse-fb: 1.3.2(estraverse@4.3.0)
 
-  '@em-enterprise/hellocash-api@2.0.2(supports-color@7.2.0)(typescript@5.9.3)':
+  '@em-enterprise/hellocash-api@2.2.0(supports-color@7.2.0)(typescript@5.9.3)':
     dependencies:
       '@semantic-release/commit-analyzer': 13.0.1(semantic-release@24.2.9(supports-color@7.2.0)(typescript@5.9.3))(supports-color@7.2.0)
       '@semantic-release/git': 10.0.1(semantic-release@24.2.9(supports-color@7.2.0)(typescript@5.9.3))(supports-color@7.2.0)
