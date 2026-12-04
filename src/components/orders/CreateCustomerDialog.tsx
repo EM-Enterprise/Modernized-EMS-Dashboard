@@ -16,17 +16,17 @@ import { cn } from '@/src/lib/Shared/utils'
 import type { OrderDetailsData } from './order-details'
 
 const customerFields = [
-  { name: 'first_name', className: 'sm:col-span-3' },
-  { name: 'last_name', className: 'sm:col-span-3' },
-  { name: 'company_name', className: 'sm:col-span-6' },
-  { name: 'email', className: 'sm:col-span-4' },
-  { name: 'phone_number', className: 'sm:col-span-2' },
-  { name: 'street', className: 'sm:col-span-4' },
-  { name: 'house_number', className: 'sm:col-span-2' },
-  { name: 'postal_code', className: 'sm:col-span-2' },
-  { name: 'city', className: 'sm:col-span-4' },
-  { name: 'state', className: 'sm:col-span-3' },
-  { name: 'country_code', className: 'sm:col-span-3' },
+  { name: 'first_name', className: 'sm:col-span-5' },
+  { name: 'last_name', className: 'sm:col-span-5' },
+  { name: 'company_name', className: 'sm:col-span-12' },
+  { name: 'email', className: 'sm:col-span-8' },
+  { name: 'phone_number', className: 'sm:col-span-4' },
+  { name: 'street', className: 'sm:col-span-8' },
+  { name: 'house_number', className: 'sm:col-span-4' },
+  { name: 'postal_code', className: 'sm:col-span-4' },
+  { name: 'city', className: 'sm:col-span-8' },
+  { name: 'state', className: 'sm:col-span-6' },
+  { name: 'country_code', className: 'sm:col-span-6' },
 ] as const
 
 export default function CreateCustomerDialog({ order, onClose, onCreated }: { order: OrderDetailsData; onClose: () => void; onCreated: (id: number) => void }) {
@@ -127,8 +127,37 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
               </div>
             </fieldset>
             {selected && (
-              <fieldset disabled={isSubmitting} className='grid grid-cols-1 items-start gap-4 sm:grid-cols-6'>
+              <fieldset disabled={isSubmitting} className='grid grid-cols-1 items-start gap-4 sm:grid-cols-12'>
                 <legend className='mb-3 text-sm font-medium'>{t('editAddress')}</legend>
+                <FormField
+                  control={control}
+                  name='salutation'
+                  render={({ field }) => (
+                    <FormItem className='min-w-0 content-start sm:col-span-2'>
+                      <FormLabel>{t('salutation')}</FormLabel>
+                      <Select
+                        name={field.name}
+                        value={field.value ?? 'none'}
+                        disabled={isSubmitting}
+                        onValueChange={(value) => {
+                          field.onChange(value === 'none' ? undefined : value)
+                          clearErrors('root')
+                        }}>
+                        <FormControl>
+                          <SelectTrigger ref={field.ref} onBlur={field.onBlur} className='w-full'>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value='none'>{t('salutations.none')}</SelectItem>
+                          <SelectItem value='Herr'>{t('salutations.Herr')}</SelectItem>
+                          <SelectItem value='Frau'>{t('salutations.Frau')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 {customerFields.map(({ name, className }) =>
                   name === 'country_code' ? (
                     <FormField
