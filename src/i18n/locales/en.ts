@@ -101,7 +101,8 @@ export default {
       maxLength: 'Please shorten “{field}” to {count} characters or fewer.',
       email: 'Please enter a valid email address, such as name@example.com, or leave this field empty.',
       country: 'Please select a supported country from the list.',
-      nameOrCompany: 'Please enter a last name or a company name. At least one is required.'
+      nameOrCompany: 'Please enter a last name or a company name. At least one is required.',
+      salutation: 'Please select Mr, Ms, or None.'
     }
   },
   Orders: {
@@ -239,7 +240,13 @@ export default {
       creating: 'Creating…',
       success: 'helloCash customer #{id} created.',
       invalid: 'Please check the customer details and supported country.',
-      failed: 'Customer creation could not be confirmed. Check helloCash before trying again to avoid creating a duplicate.'
+      failed: 'Customer creation could not be confirmed. Check helloCash before trying again to avoid creating a duplicate.',
+      salutation: 'Salutation',
+      salutations: {
+        none: 'None',
+        Herr: 'Mr',
+        Frau: 'Ms'
+      }
     }
   }
 } as const

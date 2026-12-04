@@ -102,7 +102,8 @@ export default {
       maxLength: 'Bitte kürze „{field}“ auf höchstens {count} Zeichen.',
       email: 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com, oder lass das Feld leer.',
       country: 'Bitte wähle ein Land aus der Liste aus.',
-      nameOrCompany: 'Bitte gib einen Nachnamen oder einen Firmennamen ein. Mindestens eine der beiden Angaben ist erforderlich.'
+      nameOrCompany: 'Bitte gib einen Nachnamen oder einen Firmennamen ein. Mindestens eine der beiden Angaben ist erforderlich.',
+      salutation: 'Bitte wähle Herr, Frau oder Keine aus.'
     }
   },
   Orders: {
@@ -240,7 +241,13 @@ export default {
       creating: 'Wird angelegt…',
       success: 'HelloCash-Kunde #{id} wurde angelegt.',
       invalid: 'Bitte prüfe die Kundendaten und das Land.',
-      failed: 'Die Kundenanlage konnte nicht bestätigt werden. Prüfe HelloCash vor einem erneuten Versuch, um Duplikate zu vermeiden.'
+      failed: 'Die Kundenanlage konnte nicht bestätigt werden. Prüfe HelloCash vor einem erneuten Versuch, um Duplikate zu vermeiden.',
+      salutation: 'Anrede',
+      salutations: {
+        none: 'Keine',
+        Herr: 'Herr',
+        Frau: 'Frau'
+      }
     }
   }
 } as const

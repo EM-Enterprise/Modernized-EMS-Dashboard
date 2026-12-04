@@ -30,6 +30,7 @@ export function getCustomerSchema(t: Translator) {
   }
 
   return CreateCustomerSchema.pick({
+    salutation: true,
     first_name: true,
     last_name: true,
     company_name: true,
@@ -43,6 +44,7 @@ export function getCustomerSchema(t: Translator) {
     country_code: true,
   })
     .safeExtend({
+      salutation: z.enum(['Herr', 'Frau'], { error: t('schemas.Customer.salutation') }).optional(),
       first_name: textField('first_name'),
       last_name: textField('last_name'),
       company_name: textField('company_name'),
@@ -58,7 +60,7 @@ export function getCustomerSchema(t: Translator) {
     .refine((value) => !!(value.last_name || value.company_name), { path: ['last_name'], message: t('schemas.Customer.nameOrCompany') })
 }
 
-export type CustomerDraft = Record<keyof typeof customerFieldLimits | 'country_code', string>
+export type CustomerDraft = Record<keyof typeof customerFieldLimits | 'country_code', string> & { salutation?: 'Herr' | 'Frau' }
 
 // A numeric house number is required; letters may qualify it or follow a slash.
 // Keep the entire suffix verbatim, including ranges, staircase and door information.
@@ -100,6 +102,7 @@ export function customerDraft(order: OrderDetailsData, source: 'billing' | 'ship
   const address = order.customerAddresses[source]
   const { street, house_number } = splitCustomerAddress(address.address_1 ?? '', address.country ?? '')
   return {
+    salutation: undefined,
     first_name: address.first_name ?? '',
     last_name: address.last_name ?? '',
     company_name: address.company ?? '',
@@ -116,5 +119,5 @@ export function customerDraft(order: OrderDetailsData, source: 'billing' | 'ship
 }
 
 export function sameCustomerAddress(a: CustomerDraft, b: CustomerDraft) {
-  return (Object.keys(a) as (keyof CustomerDraft)[]).every((key) => a[key].trim().replace(/\s+/g, ' ').toLowerCase() === b[key].trim().replace(/\s+/g, ' ').toLowerCase())
+  return (Object.keys(a) as (keyof CustomerDraft)[]).every((key) => (a[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase() === (b[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase())
 }
