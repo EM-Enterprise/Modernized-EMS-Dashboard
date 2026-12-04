@@ -7,3 +7,4 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - '@em-enterprise/woocommerce-utils@1.3.0'
+  - '@em-enterprise/hellocash-api@2.2.0'
