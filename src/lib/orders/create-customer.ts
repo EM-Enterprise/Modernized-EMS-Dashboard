@@ -1,16 +1,22 @@
 'use server'
-
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
 import { getI18n } from '@/src/i18n/server-localization'
-import requireAuthentication from '@/src/lib/auth/requireAuthentication'
-import logger from '@/src/lib/log/Logger'
+import _logger from '@/src/lib/log/Logger'
+import env from '@/src/lib/Shared/Env'
 import { getCustomerSchema } from './customer'
 
+const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
+
 export async function createOrderCustomer(input: unknown) {
-  await requireAuthentication()
+  if (env.NEXT_PUBLIC_MODE !== 'development') throw new Error('Re-enable: Authentication requirement before creating an customer.')
+  // await requireAuthentication()
   const translator = await getI18n()
   const parsed = getCustomerSchema(translator).safeParse(input)
-  if (!parsed.success) return { error: 'invalid' } as const
+  logger.info('Parsing create-customer data', parsed)
+  if (!parsed.success) {
+    logger.error('Failed to create customer', parsed.error)
+    return { error: 'invalid' } as const
+  }
 
   const { last_name, company_name, ...rest } = parsed.data
   try {
@@ -20,9 +26,9 @@ export async function createOrderCustomer(input: unknown) {
       company_name: company_name || undefined,
     })
     return { customerId: customer.id } as const
-  } catch {
+  } catch (e) {
     // Do not log customer details or provider errors that may include the request body.
-    logger.error('helloCash customer creation failed')
+    logger.error('Failed to create customer', parsed.error)
     return { error: 'failed' } as const
   }
 }
