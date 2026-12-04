@@ -101,7 +101,7 @@ export default {
       text: 'Bitte gib in „{field}“ einen Text ein.',
       maxLength: 'Bitte kürze „{field}“ auf höchstens {count} Zeichen.',
       email: 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com, oder lass das Feld leer.',
-      country: 'Bitte wähle ein unterstütztes Land aus der Liste aus.',
+      country: 'Bitte wähle ein Land aus der Liste aus.',
       nameOrCompany: 'Bitte gib einen Nachnamen oder einen Firmennamen ein. Mindestens eine der beiden Angaben ist erforderlich.'
     }
   },
@@ -233,13 +233,13 @@ export default {
       email: 'E-Mail',
       phone_number: 'Telefon',
       country_code: 'Land',
-      chooseCountry: 'Unterstütztes Land auswählen',
-      requirements: 'Ein Nachname oder eine Firma sowie ein unterstütztes Land sind erforderlich. Eine angegebene E-Mail-Adresse muss gültig sein.',
+      chooseCountry: 'Land auswählen',
+      requirements: 'Ein Nachname oder eine Firma sowie ein Land sind erforderlich. Eine angegebene E-Mail-Adresse muss gültig sein.',
       cancel: 'Abbrechen',
       submit: 'Kunden anlegen',
       creating: 'Wird angelegt…',
       success: 'HelloCash-Kunde #{id} wurde angelegt.',
-      invalid: 'Bitte prüfe die Kundendaten und das unterstützte Land.',
+      invalid: 'Bitte prüfe die Kundendaten und das Land.',
       failed: 'Die Kundenanlage konnte nicht bestätigt werden. Prüfe HelloCash vor einem erneuten Versuch, um Duplikate zu vermeiden.'
     }
   }
