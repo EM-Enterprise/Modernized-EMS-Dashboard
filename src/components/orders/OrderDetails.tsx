@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadc
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import type { OrderDetailsData } from './order-details'
-import { OrderActionButton, OrderActionsMenu, RegisterActionPlaceholder, useOrderActions } from './OrderActions'
+import { OrderActionButton, OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
+import { OrderActionsProvider, useOrderActions } from './OrderActionsProvider'
 import OrderStatusBadge from './OrderStatusBadge'
 
 function Section({ title, icon: Icon, children }: { title: string; icon: typeof Package; children: ReactNode }) {
@@ -29,10 +30,19 @@ function Section({ title, icon: Icon, children }: { title: string; icon: typeof 
 }
 
 export default function OrderDetails({ order }: { order: OrderDetailsData }) {
+  return (
+    <OrderActionsProvider key={order.id} order={order}>
+      <OrderDetailsContent order={order} />
+    </OrderActionsProvider>
+  )
+}
+
+function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
   const shared = useScopedI18n('Orders')
   const t = useScopedI18n('OrderDetails')
   const locale = useCurrentLocale()
-  const actions = useOrderActions(order)
+
+  const { actions, existingCustomerId: existingCustomerId } = useOrderActions()
   const base = `/${locale}/orders`
   const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: order.currency }).format(value)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
@@ -270,7 +280,7 @@ export default function OrderDetails({ order }: { order: OrderDetailsData }) {
                   <p className='text-sm/relaxed text-muted-foreground'>{t('guestHistory')}</p>
                 )}
               </div>
-              <RegisterActionPlaceholder kind='customer' actions={actions} />
+              <RegisterActionPlaceholder kind='customer' actions={actions} customerId={existingCustomerId} />
             </div>
           </Section>
 

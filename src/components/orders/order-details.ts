@@ -35,6 +35,10 @@ export function toOrderDetails(order: Order, history: CustomerHistory) {
     phone: order.billing.phone,
     billing: address(order.billing),
     shipping: address(order.shipping),
+    customerAddresses: {
+      billing: { ...order.billing },
+      shipping: { ...order.shipping },
+    },
     note: order.customer_note,
     items: order.items.map((item) => ({
       id: item.id,

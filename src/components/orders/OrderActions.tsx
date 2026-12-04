@@ -1,26 +1,10 @@
 'use client'
 
-import { ChevronDown, FilePlus2, FileText, RefreshCw, UserPlus } from 'lucide-react'
-import { toast } from 'react-toastify'
+import { ChevronDown } from 'lucide-react'
 import { SimpleButton as Button, SimpleButtonProps } from '@/src/components/shadcn/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/src/components/shadcn/dropdown-menu'
 import { useScopedI18n } from '@/src/i18n/client-localization'
-import type { OrderDetailsData } from './order-details'
-
-export function useOrderActions(order: OrderDetailsData) {
-  const t = useScopedI18n('OrderActions')
-  const placeholder = (label: string) => toast.info(t('placeholder', { action: label, number: order.number }))
-
-  return {
-    draftInvoice: { label: t('draftInvoice'), icon: FilePlus2, onClick: () => placeholder(t('draftInvoice')) },
-    createCustomer: { label: t('createCustomer'), icon: UserPlus, onClick: () => placeholder(t('createCustomer')) },
-    parkInvoice: { label: t('parkInvoice'), icon: FileText, onClick: () => placeholder(t('parkInvoice')) },
-    refreshStatus: { label: t('refreshStatus'), icon: RefreshCw, onClick: () => placeholder(t('refreshStatus')) },
-  }
-}
-
-type Actions = ReturnType<typeof useOrderActions>
-type Action = Actions[keyof Actions]
+import type { OrderAction as Action, OrderActions as Actions } from './OrderActionsProvider'
 
 export function OrderActionButton({
   action,
@@ -35,7 +19,7 @@ export function OrderActionButton({
 }) {
   const Icon = action.icon
   return (
-    <Button type='button' variant={primary ? 'primary' : variant} size='sm' className={fullWidth ? 'w-full' : undefined} onClick={action.onClick}>
+    <Button type='button' variant={primary ? 'primary' : variant} size='sm' className={fullWidth ? 'w-full' : undefined} onClick={action.onClick} disabled={action.disabled}>
       <Icon aria-hidden='true' />
       {action.label}
     </Button>
@@ -45,11 +29,12 @@ export function OrderActionButton({
 export function OrderActionsMenu({ actions }: { actions: Actions }) {
   const t = useScopedI18n('OrderActions')
   const menuItem = (key: keyof Actions) => {
-    const action = actions[key]
+    const action: Action = actions[key]
     const Icon = action.icon
     return (
       <DropdownMenuItem
         key={key}
+        disabled={action.disabled}
         className='ml-2'
         onSelect={() => {
           action.onClick()
@@ -84,14 +69,14 @@ export function OrderActionsMenu({ actions }: { actions: Actions }) {
   )
 }
 
-export function RegisterActionPlaceholder({ kind, actions }: { kind: 'customer' | 'invoice'; actions: Actions }) {
+export function RegisterActionPlaceholder({ kind, actions, customerId }: { kind: 'customer' | 'invoice'; actions: Actions; customerId?: number }) {
   const t = useScopedI18n('OrderActions')
   return (
     <div className='space-y-3 border-t pt-4'>
       <dl className='text-sm'>
         <div className='flex flex-wrap items-baseline justify-between gap-2'>
           <dt className='text-muted-foreground'>{t(kind === 'customer' ? 'createCustomer_card_label' : 'parkInvoice_card_label')}</dt>
-          <dd>{t('notChecked')}</dd>
+          <dd>{kind === 'customer' && customerId !== undefined ? t('customerCreated', { id: customerId }) : t('notChecked')}</dd>
         </div>
       </dl>
       <OrderActionButton action={kind === 'customer' ? actions.createCustomer : actions.parkInvoice} fullWidth />

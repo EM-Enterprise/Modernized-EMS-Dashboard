@@ -200,6 +200,37 @@
     "createCustomer_card_label": "Register customer",
     "parkInvoice_card_label": "Register invoice",
     "notChecked": "Not yet",
-    "placeholder": "{action} — order #{number}. This is a placeholder; no register action has been performed."
+    "placeholder": "{action} — order #{number}. This is a placeholder; no register action has been performed.",
+    "customerCreated": "Created (#{id})",
+    "customerDialog": {
+      "title": "Create helloCash customer",
+      "description": "Choose an address, then review and edit the customer details before creating the customer in helloCash. Changes apply only to the new customer.",
+      "chooseAddress": "Address to use",
+      "identical": "Billing and shipping addresses are identical.",
+      "combinedAddress": "Billing and shipping address",
+      "billing": "Billing address",
+      "shipping": "Shipping address",
+      "emptyAddress": "No address provided. You can enter the details below.",
+      "editAddress": "Customer details",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "company_name": "Company",
+      "street": "Street / address lines",
+      "house_number": "House number (if separate)",
+      "postal_code": "Postal code",
+      "city": "City",
+      "state": "State / province",
+      "email": "Email",
+      "phone_number": "Phone",
+      "country_code": "Country",
+      "chooseCountry": "Select a supported country",
+      "requirements": "A last name or company and a supported country are required. If provided, the email must be valid.",
+      "cancel": "Cancel",
+      "submit": "Create customer",
+      "creating": "Creating…",
+      "success": "helloCash customer #{id} created.",
+      "invalid": "Please check the customer details and supported country.",
+      "failed": "Customer creation could not be confirmed. Check helloCash before trying again to avoid creating a duplicate."
+    }
   }
 }

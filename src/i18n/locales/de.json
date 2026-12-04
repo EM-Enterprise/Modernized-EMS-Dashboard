@@ -200,6 +200,37 @@
     "createCustomer_card_label": "Hellocash Kunde",
     "parkInvoice_card_label": "Rechnung geparkt",
     "notChecked": "Nein",
-    "placeholder": "{action} — Bestellung #{number}. Dies ist ein Platzhalter; es wurde keine Kassenaktion ausgeführt."
+    "placeholder": "{action} — Bestellung #{number}. Dies ist ein Platzhalter; es wurde keine Kassenaktion ausgeführt.",
+    "customerCreated": "Angelegt (#{id})",
+    "customerDialog": {
+      "title": "HelloCash-Kunden anlegen",
+      "description": "Wähle eine Adresse aus und prüfe oder bearbeite die Kundendaten, bevor du den Kunden in HelloCash anlegst. Änderungen gelten nur für den neuen Kunden.",
+      "chooseAddress": "Zu verwendende Adresse",
+      "identical": "Rechnungs- und Lieferadresse sind identisch.",
+      "combinedAddress": "Rechnungs- und Lieferadresse",
+      "billing": "Rechnungsadresse",
+      "shipping": "Lieferadresse",
+      "emptyAddress": "Keine Adresse vorhanden. Du kannst die Daten unten eingeben.",
+      "editAddress": "Kundendaten",
+      "first_name": "Vorname",
+      "last_name": "Nachname",
+      "company_name": "Firma",
+      "street": "Straße / Adresszeilen",
+      "house_number": "Hausnummer (falls separat)",
+      "postal_code": "Postleitzahl",
+      "city": "Ort",
+      "state": "Bundesland / Provinz",
+      "email": "E-Mail",
+      "phone_number": "Telefon",
+      "country_code": "Land",
+      "chooseCountry": "Unterstütztes Land auswählen",
+      "requirements": "Ein Nachname oder eine Firma sowie ein unterstütztes Land sind erforderlich. Eine angegebene E-Mail-Adresse muss gültig sein.",
+      "cancel": "Abbrechen",
+      "submit": "Kunden anlegen",
+      "creating": "Wird angelegt…",
+      "success": "HelloCash-Kunde #{id} wurde angelegt.",
+      "invalid": "Bitte prüfe die Kundendaten und das unterstützte Land.",
+      "failed": "Die Kundenanlage konnte nicht bestätigt werden. Prüfe HelloCash vor einem erneuten Versuch, um Duplikate zu vermeiden."
+    }
   }
 }

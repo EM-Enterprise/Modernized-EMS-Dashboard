@@ -32,5 +32,5 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ l
   }
   if (!order) notFound()
   const history = await getCustomerHistory(order)
-  return <OrderDetails order={toOrderDetails(order, history)} />
+  return <OrderDetails key={order.id} order={toOrderDetails(order, history)} />
 }
