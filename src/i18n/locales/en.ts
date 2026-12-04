@@ -94,6 +94,14 @@ export default {
       number: {
         positive: 'Number must be greater than 0'
       }
+    },
+    Customer: {
+      required: 'Please fill in “{field}” before creating the customer.',
+      text: 'Please enter text in “{field}”.',
+      maxLength: 'Please shorten “{field}” to {count} characters or fewer.',
+      email: 'Please enter a valid email address, such as name@example.com, or leave this field empty.',
+      country: 'Please select a supported country from the list.',
+      nameOrCompany: 'Please enter a last name or a company name. At least one is required.'
     }
   },
   Orders: {

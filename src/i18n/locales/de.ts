@@ -95,6 +95,14 @@ export default {
       number: {
         positive: 'Diese Zahl muss größer als 0 sein'
       }
+    },
+    Customer: {
+      required: 'Bitte fülle „{field}“ aus, bevor du den Kunden anlegst.',
+      text: 'Bitte gib in „{field}“ einen Text ein.',
+      maxLength: 'Bitte kürze „{field}“ auf höchstens {count} Zeichen.',
+      email: 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com, oder lass das Feld leer.',
+      country: 'Bitte wähle ein unterstütztes Land aus der Liste aus.',
+      nameOrCompany: 'Bitte gib einen Nachnamen oder einen Firmennamen ein. Mindestens eine der beiden Angaben ist erforderlich.'
     }
   },
   Orders: {
