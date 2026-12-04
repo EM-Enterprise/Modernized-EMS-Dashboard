@@ -100,9 +100,10 @@ export function splitCustomerAddress(addressLine: string, countryCode: string): 
 
 export function customerDraft(order: OrderDetailsData, source: 'billing' | 'shipping'): CustomerDraft {
   const address = order.customerAddresses[source]
+  const salutation = address.title_formatted?.trim().toLowerCase()
   const { street, house_number } = splitCustomerAddress(address.address_1 ?? '', address.country ?? '')
   return {
-    salutation: undefined,
+    salutation: salutation === 'herr' ? 'Herr' : salutation === 'frau' ? 'Frau' : undefined,
     first_name: address.first_name ?? '',
     last_name: address.last_name ?? '',
     company_name: address.company ?? '',
