@@ -60,15 +60,52 @@ export function getCustomerSchema(t: Translator) {
 
 export type CustomerDraft = Record<keyof typeof customerFieldLimits | 'country_code', string>
 
+// A numeric house number is required; letters may qualify it or follow a slash.
+// Keep the entire suffix verbatim, including ranges, staircase and door information.
+const numberPart = String.raw`\d+(?:[ \t]*[a-z])?`
+const numberRange = String.raw`${numberPart}(?:[ \t]*[-–—][ \t]*${numberPart})?`
+const numberSequence = String.raw`${numberRange}(?:[ \t]*/[ \t]*(?:${numberRange}|[a-z]))*`
+const unitLabel = String.raw`(?:top|tür(?:nummer)?|tuer(?:nummer)?|stiege|stg|stock|haus|block|wohnung|whg|apartment|apt)`
+const numberingSuffix = new RegExp(String.raw`^(.+?)(?:[ \t]+|,[ \t]*)(` + numberSequence + String.raw`(?:(?:[ \t]*,[ \t]*|[ \t]+)${unitLabel}\.?(?:[ \t]*${numberSequence}|[ \t]+[a-z]))*)$`, 'i')
+
+/**
+ * Split only recognized terminal numbering in countries using street-first addresses.
+ * An unsuccessful split returns the original line without removing any information.
+ * A number-only second address line is deliberately not treated as a house number:
+ * WooCommerce may use that line for an apartment or other delivery instructions.
+ */
+export function splitCustomerAddress(addressLine: string, countryCode: string): { street: string; house_number: string } {
+  const unchanged = { street: addressLine, house_number: '' }
+  if (!['at', 'de', 'ch'].includes(countryCode.toLowerCase())) return unchanged
+
+  const match = numberingSuffix.exec(addressLine.trim())
+  if (!match) return unchanged
+  const [, street, house_number] = match
+
+  // Reject partial matches, delivery-service addresses and ambiguous street endings.
+  if (
+    !/\p{L}/u.test(street) ||
+    /[,;/\r\n]/.test(street) ||
+    /(?:^|\s)\d+[a-z]?(?:\s|$)/i.test(street) ||
+    new RegExp(String.raw`(?:^|\s)(?:des|am|vom|${unitLabel})\.?$`, 'i').test(street) ||
+    /(?:postfach|packstation|postfiliale|p\.?\s*o\.?\s*box)/i.test(street) ||
+    house_number.length > customerFieldLimits.house_number
+  )
+    return unchanged
+
+  return { street: street.trim(), house_number }
+}
+
 export function customerDraft(order: OrderDetailsData, source: 'billing' | 'shipping'): CustomerDraft {
   const address = order.customerAddresses[source]
+  const { street, house_number } = splitCustomerAddress(address.address_1 ?? '', address.country ?? '')
   return {
     first_name: address.first_name ?? '',
     last_name: address.last_name ?? '',
     company_name: address.company ?? '',
-    // Keep both WooCommerce address lines intact rather than guessing where a house number starts.
-    street: [address.address_1, address.address_2].filter(Boolean).join(', '),
-    house_number: '',
+    // Preserve the second line independently, even when the first line can be split.
+    street: [street, address.address_2].filter(Boolean).join(', '),
+    house_number,
     postal_code: address.postcode ?? '',
     city: address.city ?? '',
     state: address.state ?? '',
