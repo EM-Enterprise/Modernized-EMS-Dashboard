@@ -1,0 +1,179 @@
+'use client'
+
+import { useId, useRef, useState } from 'react'
+import z from 'zod'
+import { SimpleButton as Button } from '@/src/components/shadcn/button'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/src/components/shadcn/form'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/shadcn/select'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/Shared/Dialog'
+import Field from '@/src/components/Shared/form/Field'
+import FormFieldError from '@/src/components/Shared/form/FormFieldError'
+import useRHF from '@/src/hooks/Shared/form/useRHF'
+import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
+import { createOrderCustomer } from '@/src/lib/orders/create-customer'
+import { customerCountries, customerDraft, customerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
+import type { OrderDetailsData } from './order-details'
+
+const customerFields = [
+  { name: 'first_name', className: 'sm:col-span-3' },
+  { name: 'last_name', className: 'sm:col-span-3' },
+  { name: 'company_name', className: 'sm:col-span-6' },
+  { name: 'street', className: 'sm:col-span-4' },
+  { name: 'house_number', className: 'sm:col-span-2' },
+  { name: 'postal_code', className: 'sm:col-span-2' },
+  { name: 'city', className: 'sm:col-span-4' },
+  { name: 'state', className: 'sm:col-span-3' },
+  { name: 'country_code', className: 'sm:col-span-3' },
+  { name: 'email', className: 'sm:col-span-4' },
+  { name: 'phone_number', className: 'sm:col-span-2' },
+] as const
+
+export default function CreateCustomerDialog({ order, onClose, onCreated }: { order: OrderDetailsData; onClose: () => void; onCreated: (id: number) => void }) {
+  const t = useScopedI18n('OrderActions.customerDialog')
+  const locale = useCurrentLocale()
+  const id = useId()
+  const [drafts, setDrafts] = useState(() => ({ billing: customerDraft(order, 'billing'), shipping: customerDraft(order, 'shipping') }))
+  const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
+  const [selected, setSelected] = useState<'billing' | 'shipping' | null>(null)
+  const submitting = useRef(false)
+  const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
+
+  const { form, baseFieldProps } = useRHF(customerSchema, {
+    mode: 'onChange',
+    delayError: 150,
+    defaultValues: () => ({ ...drafts.billing, country_code: undefined }),
+  })
+
+  const {
+    handleSubmit,
+    clearErrors,
+    setError,
+    formState: { errors, isSubmitting, isValid },
+    reset: resetInputs,
+    trigger,
+    getValues,
+    control,
+  } = form
+
+  const selectAddress = (source: 'billing' | 'shipping') => {
+    const currentDraft = getValues()
+    if (selected) setDrafts((previous) => ({ ...previous, [selected]: currentDraft }))
+    const draft = selected === source ? currentDraft : drafts[source]
+    resetInputs({ ...draft, country_code: customerCountries.find((country) => country === draft.country_code) })
+    setSelected(source)
+  }
+
+  const onSubmit = async (data: z.output<typeof customerSchema>) => {
+    if (!selected || submitting.current) return
+    submitting.current = true
+    clearErrors('root')
+    try {
+      const result = await createOrderCustomer(data)
+      if (result.error) {
+        setError('root', { type: 'server', message: t(result.error) })
+        return
+      }
+      onCreated(result.customerId)
+      onClose()
+    } catch {
+      setError('root', { type: 'server', message: t('failed') })
+    } finally {
+      submitting.current = false
+    }
+  }
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !submitting.current) onClose()
+      }}>
+      <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
+        <DialogHeader className='border-b border-b-neutral-400/80 pb-3 text-left dark:border-b-neutral-500/80'>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form noValidate onSubmit={(event) => void handleSubmit(onSubmit)(event)} onChange={() => clearErrors('root')} className='space-y-5'>
+            <fieldset disabled={isSubmitting} className='space-y-3'>
+              <legend className='mb-2 text-sm font-medium'>{t('chooseAddress')}</legend>
+              {identical && <p className='text-sm text-muted-foreground'>{t('identical')}</p>}
+              <div className='grid gap-3 sm:grid-cols-2'>
+                {(identical ? (['billing'] as const) : (['billing', 'shipping'] as const)).map((source) => {
+                  const address = order[source]
+                  return (
+                    <label key={source} className='flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-ring dark:has-checked:border-ring'>
+                      <input type='radio' name={`${id}-address`} value={source} checked={selected === source} onChange={() => selectAddress(source)} className='mt-1' />
+                      <span className='min-w-0 text-sm'>
+                        <span className='block font-medium'>{t(identical ? 'combinedAddress' : source)}</span>
+                        <span className='mt-1 block whitespace-pre-line text-muted-foreground'>
+                          {[address.name, ...address.lines, address.country].filter(Boolean).join('\n') || t('emptyAddress')}
+                        </span>
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+            {selected && (
+              <fieldset disabled={isSubmitting} className='grid grid-cols-1 items-start gap-4 sm:grid-cols-6'>
+                <legend className='mb-3 text-sm font-medium'>{t('editAddress')}</legend>
+                {customerFields.map(({ name, className }) =>
+                  name === 'country_code' ? (
+                    <FormField
+                      key={name}
+                      control={control}
+                      name='country_code'
+                      render={({ field }) => (
+                        <FormItem className={`min-w-0 content-start ${className}`}>
+                          <FormLabel>{t('country_code')}</FormLabel>
+                          <Select
+                            name={field.name}
+                            value={field.value ?? ''}
+                            disabled={isSubmitting}
+                            onValueChange={(value) => {
+                              field.onChange(value)
+                              clearErrors('root')
+                            }}>
+                            <FormControl>
+                              <SelectTrigger ref={field.ref} onBlur={field.onBlur} className='w-full'>
+                                <SelectValue placeholder={t('chooseCountry')} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {customerCountries.map((country) => (
+                                <SelectItem key={country} value={country}>
+                                  {countryNames.of(country.toUpperCase())}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ) : (
+                    <FormItem key={name} className={`min-w-0 content-start ${className}`}>
+                      <Field {...baseFieldProps} name={name} label={t(name)} type={name === 'email' ? 'email' : name === 'phone_number' ? 'tel' : 'text'} className='w-full' />
+                    </FormItem>
+                  ),
+                )}
+                <p className='text-sm text-muted-foreground sm:col-span-6'>{t('requirements')}</p>
+              </fieldset>
+            )}
+            <FormFieldError field='root' errors={errors} />
+            <DialogFooter>
+              <Button type='button' variant='outline' disabled={isSubmitting} onClick={onClose}>
+                {t('cancel')}
+              </Button>
+              <Button type='submit' isLoading={isSubmitting}>
+                {t(isSubmitting ? 'creating' : 'submit')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  )
+}
