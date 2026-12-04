@@ -246,7 +246,9 @@ export default {
         none: 'None',
         Herr: 'Mr',
         Frau: 'Ms'
-      }
+      },
+      duplicate: 'A customer with this already exists in helloCash. No new customer was created.',
+      lookupFailed: 'Existing customers could not be checked. No customer was created. Please try again.'
     }
   }
 } as const

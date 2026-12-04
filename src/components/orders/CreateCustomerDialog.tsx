@@ -200,7 +200,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
                 )}
               </fieldset>
             )}
-            <FormFieldError field='root' errors={errors} />
+            <FormFieldError field='root' errors={errors} showIcon />
             <DialogFooter>
               <Button type='button' variant='outline' disabled={isSubmitting} onClick={onClose}>
                 {t('cancel')}

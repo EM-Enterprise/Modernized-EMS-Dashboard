@@ -247,7 +247,9 @@ export default {
         none: 'Keine',
         Herr: 'Herr',
         Frau: 'Frau'
-      }
+      },
+      duplicate: 'Dieser Kunde existiert bereits. Es wurde kein neuer Kunde angelegt.',
+      lookupFailed: 'Vorhandene Kunden konnten nicht geprüft werden. Es wurde kein Kunde angelegt. Bitte versuche es erneut.'
     }
   }
 } as const
