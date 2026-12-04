@@ -91,13 +91,15 @@ test('never truncates the numbering suffix', () => {
 test('prefills billing and shipping independently while preserving the second address line and source order', () => {
   const order = {
     customerAddresses: {
-      billing: { address_1: 'Hauptstraße 12, Top 3', address_2: 'c/o Example', country: 'AT' },
-      shipping: { address_1: 'Andere Straße 1/2/3', address_2: 'Hinterhaus', country: 'AT' },
+      billing: { title_formatted: 'Herr', address_1: 'Hauptstraße 12, Top 3', address_2: 'c/o Example', country: 'AT' },
+      shipping: { title_formatted: 'Frau', address_1: 'Andere Straße 1/2/3', address_2: 'Hinterhaus', country: 'AT' },
     },
     email: 'name@example.com',
     phone: '12345',
   } as Parameters<typeof customerDraft>[0]
   const original = structuredClone(order)
+  assert.equal(customerDraft(order, 'billing').salutation, 'Herr')
+  assert.equal(customerDraft(order, 'shipping').salutation, 'Frau')
   assert.equal(customerDraft(order, 'billing').street, 'Hauptstraße, c/o Example')
   assert.equal(customerDraft(order, 'billing').house_number, '12, Top 3')
   assert.equal(customerDraft(order, 'shipping').street, 'Andere Straße, Hinterhaus')
@@ -110,4 +112,25 @@ test('does not guess whether a number on the second line is a house or apartment
   const draft = customerDraft(order, 'billing')
   assert.equal(draft.street, 'Hauptstraße, 12')
   assert.equal(draft.house_number, '')
+})
+
+test('uses only recognized explicit salutations from the respective address', () => {
+  for (const [title, expected] of [
+    [' Herr ', 'Herr'],
+    ['FRAU', 'Frau'],
+    ['', undefined],
+    [null, undefined],
+    [undefined, undefined],
+    ['Dr.', undefined],
+    ['Unknown', undefined],
+  ] as const) {
+    const order = {
+      customerAddresses: {
+        billing: { title_formatted: title },
+        shipping: { title_formatted: 'Frau' },
+      },
+    } as Parameters<typeof customerDraft>[0]
+    assert.equal(customerDraft(order, 'billing').salutation, expected)
+    assert.equal(customerDraft(order, 'shipping').salutation, 'Frau')
+  }
 })
