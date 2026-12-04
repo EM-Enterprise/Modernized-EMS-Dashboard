@@ -1,13 +1,15 @@
 'use server'
 
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
+import { getI18n } from '@/src/i18n/server-localization'
 import requireAuthentication from '@/src/lib/auth/requireAuthentication'
 import logger from '@/src/lib/log/Logger'
-import { customerSchema } from './customer'
+import { getCustomerSchema } from './customer'
 
 export async function createOrderCustomer(input: unknown) {
   await requireAuthentication()
-  const parsed = customerSchema.safeParse(input)
+  const translator = await getI18n()
+  const parsed = getCustomerSchema(translator).safeParse(input)
   if (!parsed.success) return { error: 'invalid' } as const
 
   const { last_name, company_name, ...rest } = parsed.data

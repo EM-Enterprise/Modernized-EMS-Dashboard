@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import z from 'zod'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/src/components/shadcn/form'
@@ -9,28 +9,30 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import Field from '@/src/components/Shared/form/Field'
 import FormFieldError from '@/src/components/Shared/form/FormFieldError'
 import useRHF from '@/src/hooks/Shared/form/useRHF'
-import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
+import { useCurrentLocale, useI18n, useScopedI18n } from '@/src/i18n/client-localization'
 import { createOrderCustomer } from '@/src/lib/orders/create-customer'
-import { customerCountries, customerDraft, customerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
+import { customerCountries, customerDraft, getCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
 import type { OrderDetailsData } from './order-details'
 
 const customerFields = [
   { name: 'first_name', className: 'sm:col-span-3' },
   { name: 'last_name', className: 'sm:col-span-3' },
   { name: 'company_name', className: 'sm:col-span-6' },
+  { name: 'email', className: 'sm:col-span-4' },
+  { name: 'phone_number', className: 'sm:col-span-2' },
   { name: 'street', className: 'sm:col-span-4' },
   { name: 'house_number', className: 'sm:col-span-2' },
   { name: 'postal_code', className: 'sm:col-span-2' },
   { name: 'city', className: 'sm:col-span-4' },
   { name: 'state', className: 'sm:col-span-3' },
   { name: 'country_code', className: 'sm:col-span-3' },
-  { name: 'email', className: 'sm:col-span-4' },
-  { name: 'phone_number', className: 'sm:col-span-2' },
 ] as const
 
 export default function CreateCustomerDialog({ order, onClose, onCreated }: { order: OrderDetailsData; onClose: () => void; onCreated: (id: number) => void }) {
   const t = useScopedI18n('OrderActions.customerDialog')
   const locale = useCurrentLocale()
+  const translator = useI18n()
+  const schema = useMemo(() => getCustomerSchema(translator), [translator])
   const id = useId()
   const [drafts, setDrafts] = useState(() => ({ billing: customerDraft(order, 'billing'), shipping: customerDraft(order, 'shipping') }))
   const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
@@ -38,7 +40,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const submitting = useRef(false)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
 
-  const { form, baseFieldProps } = useRHF(customerSchema, {
+  const { form, baseFieldProps } = useRHF(schema, {
     mode: 'onChange',
     delayError: 150,
     defaultValues: () => ({ ...drafts.billing, country_code: undefined }),
@@ -48,7 +50,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
     handleSubmit,
     clearErrors,
     setError,
-    formState: { errors, isSubmitting, isValid },
+    formState: { errors, isSubmitting },
     reset: resetInputs,
     trigger,
     getValues,
@@ -63,7 +65,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
     setSelected(source)
   }
 
-  const onSubmit = async (data: z.output<typeof customerSchema>) => {
+  const onSubmit = async (data: z.output<typeof schema>) => {
     if (!selected || submitting.current) return
     submitting.current = true
     clearErrors('root')
@@ -95,7 +97,15 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
         </DialogHeader>
 
         <Form {...form}>
-          <form noValidate onSubmit={(event) => void handleSubmit(onSubmit)(event)} onChange={() => clearErrors('root')} className='space-y-5'>
+          <form
+            noValidate
+            onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+            onChange={(event) => {
+              clearErrors('root')
+              // A company name also resolves the last-name-or-company error.
+              if (event.target instanceof HTMLInputElement && event.target.name === 'company_name' && errors.last_name?.type === 'custom') void trigger('last_name')
+            }}
+            className='space-y-5'>
             <fieldset disabled={isSubmitting} className='space-y-3'>
               <legend className='mb-2 text-sm font-medium'>{t('chooseAddress')}</legend>
               {identical && <p className='text-sm text-muted-foreground'>{t('identical')}</p>}
@@ -159,7 +169,6 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
                     </FormItem>
                   ),
                 )}
-                <p className='text-sm text-muted-foreground sm:col-span-6'>{t('requirements')}</p>
               </fieldset>
             )}
             <FormFieldError field='root' errors={errors} />

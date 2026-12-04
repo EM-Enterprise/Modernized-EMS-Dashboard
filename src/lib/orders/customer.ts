@@ -1,6 +1,7 @@
 import { CreateCustomerSchema } from '@em-enterprise/hellocash-api/schemas'
 import { z } from 'zod'
 import type { OrderDetailsData } from '@/src/components/orders/order-details'
+import type { Translator } from '@/src/i18n/locales/types'
 
 export const customerCountries = ['at', 'de', 'cz', 'ch', 'sk', 'hu', 'bg', 'pl', 'ro', 'fr', 'es'] as const
 
@@ -17,33 +18,45 @@ export const customerFieldLimits = {
   phone_number: 50,
 } as const
 
-// Only fields exposed by the customer dialog belong to its validation and payload.
-export const customerSchema = CreateCustomerSchema.pick({
-  first_name: true,
-  last_name: true,
-  company_name: true,
-  street: true,
-  house_number: true,
-  postal_code: true,
-  city: true,
-  state: true,
-  email: true,
-  phone_number: true,
-  country_code: true,
-})
-  .safeExtend({
-    first_name: z.string().trim().max(100),
-    last_name: z.string().trim().max(100),
-    company_name: z.string().trim().max(100),
-    street: z.string().trim().max(100).nonempty(),
-    house_number: z.string().trim().max(20),
-    postal_code: z.string().trim().max(20).nonempty(),
-    city: z.string().trim().max(100).nonempty(),
-    state: z.string().trim().max(50),
-    email: z.union([z.email(), z.literal('')]).pipe(z.string().max(100)),
-    phone_number: z.string().trim().max(50),
+// Use the same editable fields and constraints for client and server validation.
+export function getCustomerSchema(t: Translator) {
+  const textField = (field: keyof typeof customerFieldLimits, required = false) => {
+    const label = t(`OrderActions.customerDialog.${field}`)
+    const schema = z
+      .string({ error: t('schemas.Customer.text', { field: label }) })
+      .trim()
+      .max(customerFieldLimits[field], { error: t('schemas.Customer.maxLength', { field: label, count: customerFieldLimits[field] }) })
+    return required ? schema.min(1, { error: t('schemas.Customer.required', { field: label }) }) : schema
+  }
+
+  return CreateCustomerSchema.pick({
+    first_name: true,
+    last_name: true,
+    company_name: true,
+    street: true,
+    house_number: true,
+    postal_code: true,
+    city: true,
+    state: true,
+    email: true,
+    phone_number: true,
+    country_code: true,
   })
-  .refine((value) => !!(value.last_name || value.company_name), { path: ['last_name'], message: 'A last name or company is required' })
+    .safeExtend({
+      first_name: textField('first_name'),
+      last_name: textField('last_name'),
+      company_name: textField('company_name'),
+      street: textField('street', true),
+      house_number: textField('house_number'),
+      postal_code: textField('postal_code', true),
+      city: textField('city', true),
+      state: textField('state'),
+      email: textField('email').refine((value) => value === '' || z.email().safeParse(value).success, { error: t('schemas.Customer.email') }),
+      phone_number: textField('phone_number'),
+      country_code: z.enum(customerCountries, { error: t('schemas.Customer.country') }),
+    })
+    .refine((value) => !!(value.last_name || value.company_name), { path: ['last_name'], message: t('schemas.Customer.nameOrCompany') })
+}
 
 export type CustomerDraft = Record<keyof typeof customerFieldLimits | 'country_code', string>
 
