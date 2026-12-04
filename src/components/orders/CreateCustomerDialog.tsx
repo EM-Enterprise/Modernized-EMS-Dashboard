@@ -12,6 +12,7 @@ import useRHF from '@/src/hooks/Shared/form/useRHF'
 import { useCurrentLocale, useI18n, useScopedI18n } from '@/src/i18n/client-localization'
 import { createOrderCustomer } from '@/src/lib/orders/create-customer'
 import { customerCountries, customerDraft, getCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
+import { cn } from '@/src/lib/Shared/utils'
 import type { OrderDetailsData } from './order-details'
 
 const customerFields = [
@@ -36,7 +37,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const id = useId()
   const [drafts, setDrafts] = useState(() => ({ billing: customerDraft(order, 'billing'), shipping: customerDraft(order, 'shipping') }))
   const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
-  const [selected, setSelected] = useState<'billing' | 'shipping' | null>(null)
+  const [selected, setSelected] = useState<'billing' | 'shipping' | null>('billing')
   const submitting = useRef(false)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
 
@@ -106,11 +107,10 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
               if (event.target instanceof HTMLInputElement && event.target.name === 'company_name' && errors.last_name?.type === 'custom') void trigger('last_name')
             }}
             className='space-y-5'>
-            <fieldset disabled={isSubmitting} className='space-y-3'>
+            <fieldset disabled={isSubmitting} className={cn('space-y-3', identical && 'hidden')}>
               <legend className='mb-2 text-sm font-medium'>{t('chooseAddress')}</legend>
-              {identical && <p className='text-sm text-muted-foreground'>{t('identical')}</p>}
               <div className='grid gap-3 sm:grid-cols-2'>
-                {(identical ? (['billing'] as const) : (['billing', 'shipping'] as const)).map((source) => {
+                {(['billing', 'shipping'] as const).map((source) => {
                   const address = order[source]
                   return (
                     <label key={source} className='flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-ring dark:has-checked:border-ring'>
