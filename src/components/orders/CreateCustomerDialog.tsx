@@ -10,7 +10,7 @@ import Field from '@/src/components/Shared/form/Field'
 import FormFieldError from '@/src/components/Shared/form/FormFieldError'
 import useRHF from '@/src/hooks/Shared/form/useRHF'
 import { useCurrentLocale, useI18n, useScopedI18n } from '@/src/i18n/client-localization'
-import { createOrderCustomer } from '@/src/lib/orders/create-customer'
+import { createCustomerAction } from '@/src/lib/orders/createCustomerAction'
 import { customerCountries, customerDraft, getCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
 import { cn } from '@/src/lib/Shared/utils'
 import type { OrderDetailsData } from './order-details'
@@ -71,7 +71,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
     submitting.current = true
     clearErrors('root')
     try {
-      const result = await createOrderCustomer(data)
+      const result = await createCustomerAction(data)
       if (result.error) {
         setError('root', { type: 'server', message: t(result.error) })
         return

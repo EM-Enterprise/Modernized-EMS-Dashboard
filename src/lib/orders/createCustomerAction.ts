@@ -9,7 +9,7 @@ import { getCustomerSchema } from './customer'
 
 const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
-export async function createOrderCustomer(input: unknown) {
+export async function createCustomerAction(input: unknown) {
   if (env.NEXT_PUBLIC_MODE !== 'development') throw new Error('Re-enable: Authentication requirement before creating an customer.')
   // await requireAuthentication()
   const translator = await getI18n()
@@ -42,7 +42,7 @@ export async function createOrderCustomer(input: unknown) {
 
 const normalize = (value: string | null | undefined) => (value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 
-export async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>) {
+async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>) {
   const { getCustomers } = await getHellocashAPI()
   const searches = new Set(
     [
@@ -65,7 +65,7 @@ export async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof
   return false
 }
 
-export async function compareCustomers(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>, existing: CustomerResource) {
+async function compareCustomers(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>, existing: CustomerResource) {
   type Props = Pick<CustomerResource, 'first_name' | 'last_name' | 'email' | 'street' | 'house_number' | 'company_name' | 'phone_number'>
   const compareKeys: Array<(keyof Props)[] | keyof Props> = [['first_name', 'last_name'], 'email', ['street', 'house_number'], 'company_name', 'phone_number']
 
