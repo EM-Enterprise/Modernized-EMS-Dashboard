@@ -5,7 +5,7 @@ import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
 import { getI18n } from '@/src/i18n/server-localization'
 import _logger from '@/src/lib/log/Logger'
 import env from '@/src/lib/Shared/Env'
-import { getCustomerSchema } from './customer'
+import { getExtendedCustomerSchema } from './extendedCustomerSchema'
 
 const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
@@ -14,7 +14,7 @@ export async function createCustomerAction(input: unknown) {
   // await requireAuthentication()
   const translator = await getI18n()
   const { createCustomer } = getHellocashAPI()
-  const parsed = getCustomerSchema(translator).safeParse(input)
+  const parsed = getExtendedCustomerSchema(translator).safeParse(input)
 
   if (!parsed.success) {
     logger.error('Failed to create customer', parsed.error)
@@ -42,7 +42,7 @@ export async function createCustomerAction(input: unknown) {
 
 const normalize = (value: string | null | undefined) => (value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 
-async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>) {
+async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof getExtendedCustomerSchema>>) {
   const { getCustomers } = await getHellocashAPI()
   const searches = new Set(
     [
@@ -65,7 +65,7 @@ async function doesCustomerExist(customerDraft: z.infer<ReturnType<typeof getCus
   return false
 }
 
-async function compareCustomers(customerDraft: z.infer<ReturnType<typeof getCustomerSchema>>, existing: CustomerResource) {
+async function compareCustomers(customerDraft: z.infer<ReturnType<typeof getExtendedCustomerSchema>>, existing: CustomerResource) {
   type Props = Pick<CustomerResource, 'first_name' | 'last_name' | 'email' | 'street' | 'house_number' | 'company_name' | 'phone_number'>
   const compareKeys: Array<(keyof Props)[] | keyof Props> = [['first_name', 'last_name'], 'email', ['street', 'house_number'], 'company_name', 'phone_number']
 

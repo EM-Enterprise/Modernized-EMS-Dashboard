@@ -11,7 +11,7 @@ import FormFieldError from '@/src/components/Shared/form/FormFieldError'
 import useRHF from '@/src/hooks/Shared/form/useRHF'
 import { useCurrentLocale, useI18n, useScopedI18n } from '@/src/i18n/client-localization'
 import { createCustomerAction } from '@/src/lib/orders/createCustomerAction'
-import { customerCountries, customerDraft, getCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/customer'
+import { buildCreateCustomer, customerCountries, getExtendedCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/extendedCustomerSchema'
 import { cn } from '@/src/lib/Shared/utils'
 import type { OrderDetailsData } from './order-details'
 
@@ -33,9 +33,9 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const t = useScopedI18n('OrderActions.customerDialog')
   const locale = useCurrentLocale()
   const translator = useI18n()
-  const schema = useMemo(() => getCustomerSchema(translator), [translator])
+  const schema = useMemo(() => getExtendedCustomerSchema(translator), [translator])
   const id = useId()
-  const [drafts, setDrafts] = useState(() => ({ billing: customerDraft(order, 'billing'), shipping: customerDraft(order, 'shipping') }))
+  const [drafts, setDrafts] = useState(() => ({ billing: buildCreateCustomer(order, 'billing'), shipping: buildCreateCustomer(order, 'shipping') }))
   const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
   const [selected, setSelected] = useState<'billing' | 'shipping' | null>('billing')
   const submitting = useRef(false)

@@ -5,7 +5,7 @@ import type { Translator } from '@/src/i18n/locales/types'
 
 export const customerCountries = ['at', 'de', 'cz', 'ch', 'sk', 'hu', 'bg', 'pl', 'ro', 'fr', 'es'] as const
 
-export const customerFieldLimits = {
+const customerFieldLimits = {
   first_name: 100,
   last_name: 100,
   company_name: 100,
@@ -19,7 +19,7 @@ export const customerFieldLimits = {
 } as const
 
 // Use the same editable fields and constraints for client and server validation.
-export function getCustomerSchema(t: Translator) {
+export function getExtendedCustomerSchema(t: Translator) {
   const textField = (field: keyof typeof customerFieldLimits, required = false) => {
     const label = t(`OrderActions.customerDialog.${field}`)
     const schema = z
@@ -98,7 +98,7 @@ export function splitCustomerAddress(addressLine: string, countryCode: string): 
   return { street: street.trim(), house_number }
 }
 
-export function customerDraft(order: OrderDetailsData, source: 'billing' | 'shipping'): CustomerDraft {
+export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' | 'shipping'): CustomerDraft {
   const address = order.customerAddresses[source]
   const salutation = address.title_formatted?.trim().toLowerCase()
   const { street, house_number } = splitCustomerAddress(address.address_1 ?? '', address.country ?? '')
