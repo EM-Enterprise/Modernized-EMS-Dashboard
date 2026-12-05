@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { customerDraft, splitCustomerAddress } from './customer'
+import { buildCreateCustomer, splitCustomerAddress } from './extendedCustomerSchema'
 
 const supportedSuffixes = [
   '12',
@@ -96,20 +96,20 @@ test('prefills billing and shipping independently while preserving the second ad
     },
     email: 'name@example.com',
     phone: '12345',
-  } as Parameters<typeof customerDraft>[0]
+  } as Parameters<typeof buildCreateCustomer>[0]
   const original = structuredClone(order)
-  assert.equal(customerDraft(order, 'billing').salutation, 'Herr')
-  assert.equal(customerDraft(order, 'shipping').salutation, 'Frau')
-  assert.equal(customerDraft(order, 'billing').street, 'Hauptstraße, c/o Example')
-  assert.equal(customerDraft(order, 'billing').house_number, '12, Top 3')
-  assert.equal(customerDraft(order, 'shipping').street, 'Andere Straße, Hinterhaus')
-  assert.equal(customerDraft(order, 'shipping').house_number, '1/2/3')
+  assert.equal(buildCreateCustomer(order, 'billing').salutation, 'Herr')
+  assert.equal(buildCreateCustomer(order, 'shipping').salutation, 'Frau')
+  assert.equal(buildCreateCustomer(order, 'billing').street, 'Hauptstraße, c/o Example')
+  assert.equal(buildCreateCustomer(order, 'billing').house_number, '12, Top 3')
+  assert.equal(buildCreateCustomer(order, 'shipping').street, 'Andere Straße, Hinterhaus')
+  assert.equal(buildCreateCustomer(order, 'shipping').house_number, '1/2/3')
   assert.deepEqual(order, original)
 })
 
 test('does not guess whether a number on the second line is a house or apartment number', () => {
-  const order = { customerAddresses: { billing: { address_1: 'Hauptstraße', address_2: '12', country: 'AT' } } } as Parameters<typeof customerDraft>[0]
-  const draft = customerDraft(order, 'billing')
+  const order = { customerAddresses: { billing: { address_1: 'Hauptstraße', address_2: '12', country: 'AT' } } } as Parameters<typeof buildCreateCustomer>[0]
+  const draft = buildCreateCustomer(order, 'billing')
   assert.equal(draft.street, 'Hauptstraße, 12')
   assert.equal(draft.house_number, '')
 })
@@ -129,8 +129,8 @@ test('uses only recognized explicit salutations from the respective address', ()
         billing: { title_formatted: title },
         shipping: { title_formatted: 'Frau' },
       },
-    } as Parameters<typeof customerDraft>[0]
-    assert.equal(customerDraft(order, 'billing').salutation, expected)
-    assert.equal(customerDraft(order, 'shipping').salutation, 'Frau')
+    } as Parameters<typeof buildCreateCustomer>[0]
+    assert.equal(buildCreateCustomer(order, 'billing').salutation, expected)
+    assert.equal(buildCreateCustomer(order, 'shipping').salutation, 'Frau')
   }
 })
