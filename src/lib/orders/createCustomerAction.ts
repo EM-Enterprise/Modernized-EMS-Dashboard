@@ -1,42 +1,47 @@
 'use server'
 import { CustomerResource } from '@em-enterprise/hellocash-api/schemas'
 import z from 'zod'
+import type { RHFServerState } from '@/src/hooks/Shared/form/react-hook-form/type'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
-import { getI18n } from '@/src/i18n/server-localization'
+import { getI18n, getScopedI18n } from '@/src/i18n/server-localization'
 import _logger from '@/src/lib/log/Logger'
 import env from '@/src/lib/Shared/Env'
 import { getExtendedCustomerSchema } from './extendedCustomerSchema'
 
 const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
-export async function createCustomerAction(input: unknown) {
+type CustomerValues = z.output<ReturnType<typeof getExtendedCustomerSchema>>
+export type CreateCustomerState = RHFServerState<CustomerValues> & ({ success: false } | { success: true; customerId: number })
+
+export async function createCustomerAction(_: CreateCustomerState, input: unknown): Promise<CreateCustomerState> {
   if (env.NEXT_PUBLIC_MODE !== 'development') throw new Error('Re-enable: Authentication requirement before creating an customer.')
   // await requireAuthentication()
   const translator = await getI18n()
+  const t = await getScopedI18n('OrderActions.customerDialog')
   const { createCustomer } = getHellocashAPI()
   const parsed = getExtendedCustomerSchema(translator).safeParse(input)
 
   if (!parsed.success) {
     logger.error('Failed to create customer', parsed.error)
-    return { error: 'invalid' } as const
+    return { success: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, rootError: t('invalid') }
   }
 
   try {
     const isDuplicate = await doesCustomerExist(parsed.data)
-    if (isDuplicate) return { error: 'duplicate' } as const
-  } catch (e) {
+    if (isDuplicate) return { success: false, rootError: t('duplicate') }
+  } catch {
     logger.error('Failed to check for duplicates', parsed.error)
-    return { error: 'lookupFailed' } as const
+    return { success: false, rootError: t('lookupFailed') }
   }
 
   try {
     logger.verbose('Creating customer...')
     const customer = await createCustomer(parsed.data)
-    return { customerId: customer.id } as const
-  } catch (e) {
+    return { success: true, customerId: customer.id }
+  } catch {
     // Do not log customer details or provider errors that may include the request body.
     logger.error('Failed to create customer', parsed.error)
-    return { error: 'failed' } as const
+    return { success: false, rootError: t('failed') }
   }
 }
 
