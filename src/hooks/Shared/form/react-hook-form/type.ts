@@ -8,19 +8,22 @@ export type RHFServerState<Type extends object> = {
   values?: Type
 }
 
-export type RHFServerAction<Type extends object> = (prev: RHFServerState<Type>, data: Type) => Promise<RHFServerState<Type>>
+/** Extend State with a domain-specific result, such as a newly created record's ID. */
+export type RHFServerAction<Type extends object, State extends RHFServerState<Type> = RHFServerState<Type>> = (prev: State, data: Type) => Promise<State>
 
-export type UseRHFOptions<Type extends object> = {
-  initialActionState: RHFServerState<Type>
-  serverAction: RHFServerAction<Type>
+export type UseRHFOptions<Type extends object, State extends RHFServerState<Type> = RHFServerState<Type>> = {
+  initialActionState: NoInfer<State>
+  serverAction: RHFServerAction<Type, State>
+  /** Runs once per successful action, with the success branch of the action state. */
+  onSuccess?: (state: State & { success: true }, values: Type) => void | Promise<void>
+  /** Optionally turn an unexpected action exception into a root error. Without this, exceptions propagate. */
+  onServerError?: (error: unknown, values: Type) => string
 }
 
 export type UseRHFFormProps<Type extends object> = Omit<UseFormProps<Type>, 'resolver' | 'defaultValues'> & {
   /**
-   * Dynamically build the form default values
-   * @param stateValues The values returned by the server-validation action, e.g. to preserver user-inputs after submission
-   * @param instantiatedValues Property instantiations of the schema without default-values, thus string --> '', number --> 0, ...
-   * @returns The form default values
+   * Builds initial values. Like RHF defaultValues, these are cached; later action
+   * results do not overwrite edits. Use form.reset explicitly when needed.
    */
   defaultValues?: (stateValues: RHFServerState<Type>['values'], instantiatedValues: Type) => DefaultValues<Type>
 }
@@ -28,9 +31,7 @@ export type UseRHFFormProps<Type extends object> = Omit<UseFormProps<Type>, 'res
 export type RHFBaseReturn<Type extends object> = {
   form: UseFormReturn<Type>
   descriptions: ReturnType<typeof extractDescriptionMap>
-  /**
-   * This property is set to true when both the client- and server- validation is complete. Previously this state was manually declared and usually named as `isEvaluated`.
-   */
+  /** A successful submission has finished, including the server action when configured. */
   isValidationComplete: boolean
   baseFieldProps: {
     form: UseFormReturn<Type>
@@ -38,10 +39,12 @@ export type RHFBaseReturn<Type extends object> = {
   }
 }
 
-export type RHFServerReturn<Type extends object> = {
-  runServerValidation: (values: Type) => void
-  state: RHFServerState<Type>
+export type RHFServerReturn<Type extends object, State extends RHFServerState<Type> = RHFServerState<Type>> = {
+  /** Pass to form.handleSubmit. Concurrent calls share the in-flight action. */
+  runServerValidation: (values: Type) => Promise<State | undefined>
+  /** The initial state or latest resolved action result; exceptions do not replace it. */
+  state: State
   isServerValidationPending: boolean
 }
 
-export type RHFWithServerReturn<Type extends object> = RHFBaseReturn<Type> & RHFServerReturn<Type>
+export type RHFWithServerReturn<Type extends object, State extends RHFServerState<Type> = RHFServerState<Type>> = RHFBaseReturn<Type> & RHFServerReturn<Type, State>

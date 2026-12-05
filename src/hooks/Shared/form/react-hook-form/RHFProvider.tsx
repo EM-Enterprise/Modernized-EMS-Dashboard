@@ -1,14 +1,14 @@
 import { createContext, ReactNode, useContext } from 'react'
 import { Form } from '@/src/components/shadcn/form'
-import { RHFBaseReturn, RHFServerReturn } from '@/src/hooks/Shared/form/react-hook-form/type'
+import { RHFBaseReturn, RHFServerReturn, RHFServerState } from '@/src/hooks/Shared/form/react-hook-form/type'
 import { Any } from '@/types'
 
-type RHFContext<T extends object> = RHFBaseReturn<T> & Partial<RHFServerReturn<T>>
+type RHFContext<T extends object, State extends RHFServerState<T> = RHFServerState<T>> = RHFBaseReturn<T> & Partial<RHFServerReturn<T, State>>
 
 const RHFContext = createContext<RHFContext<Any> | null>(null)
 
 export function useRHFContext<T extends object>(serverValidation: false): RHFBaseReturn<T>
-export function useRHFContext<T extends object>(serverValidation: true): RHFBaseReturn<T> & RHFServerReturn<T>
+export function useRHFContext<T extends object, State extends RHFServerState<T> = RHFServerState<T>>(serverValidation: true): RHFBaseReturn<T> & RHFServerReturn<T, State>
 export function useRHFContext<T extends object>(serverValidation: boolean) {
   const context = useContext(RHFContext)
   if (!context) {
@@ -23,7 +23,7 @@ export function useRHFContext<T extends object>(serverValidation: boolean) {
   return context as RHFServerReturn<T>
 }
 
-export const RHFProvider = <T extends object>({ children, ...props }: { children: ReactNode } & RHFContext<T>) => {
+export const RHFProvider = <T extends object, State extends RHFServerState<T> = RHFServerState<T>>({ children, ...props }: { children: ReactNode } & RHFContext<T, State>) => {
   return (
     <RHFContext.Provider value={props}>
       <Form {...props.form}>{children}</Form>

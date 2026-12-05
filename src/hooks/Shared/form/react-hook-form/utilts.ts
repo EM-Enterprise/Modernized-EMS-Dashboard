@@ -1,15 +1,6 @@
-import { useEffect } from 'react'
 import { UseFormReturn } from 'react-hook-form'
-import { RHFBaseReturn, RHFServerAction, RHFServerState, UseRHFOptions } from '@/src/hooks/Shared/form/react-hook-form/type'
+import { RHFBaseReturn } from '@/src/hooks/Shared/form/react-hook-form/type'
 import { extractDescriptionMap } from '@/src/schemas/utils/extractDescriptions'
-
-export function isServerAction<Type extends object>(action: UseRHFOptions<Type>['serverAction'] | undefined): action is RHFServerAction<Type> {
-  return typeof action === 'function'
-}
-
-export function createNoopServerAction<Type extends object>(): RHFServerAction<Type> {
-  return async (prev) => prev
-}
 
 export function buildBaseReturn<Type extends object>(form: UseFormReturn<Type>, descriptions: ReturnType<typeof extractDescriptionMap>): RHFBaseReturn<Type> {
   const { isSubmitting, isSubmitted, isSubmitSuccessful } = form.formState
@@ -19,42 +10,4 @@ export function buildBaseReturn<Type extends object>(form: UseFormReturn<Type>, 
     isValidationComplete: isSubmitted && isSubmitSuccessful && !isSubmitting,
     baseFieldProps: { form, descriptions },
   }
-}
-
-/**
- * This function listens to the server-validation-state and adds `fieldErrors` to the form when the validation fails. When the server-validation is successful it will reset the form.
- * @param hasServerValidation Setting this value to false will effectively disable the functionality of this hook as it will exit each useEffect immediately.
- * @param state The server-validation-state used to extract server-side-errors from to add them to the react-hook-form instance
- * @param form.setErrror The `setError` function from the react-hook-form instance
- * @param form.reset The `reset` function from the react-hook-form instance
- */
-export function useServerValidationResults<Type extends object>(
-  hasServerValidation: boolean,
-  state: RHFServerState<Type>,
-  { setError, clearErrors }: {} & Pick<UseFormReturn<Type>, 'setError' | 'clearErrors'>,
-) {
-  useEffect(() => {
-    if (!hasServerValidation) return
-
-    if (state.fieldErrors) {
-      Object.entries(state.fieldErrors).forEach(([_key, msgs]) => {
-        const key = _key as keyof Type
-
-        if (!msgs) return
-
-        // @ts-expect-error Expect key-of schema object not to satisfy `FieldPath` type
-        setError(key, { type: 'server', message: msgs.join(' & ') })
-      })
-    }
-
-    if (state.rootError) {
-      setError('root', { type: 'server', message: state.rootError })
-    }
-  }, [state.fieldErrors, state.rootError, setError, hasServerValidation])
-
-  useEffect(() => {
-    if (!hasServerValidation) return
-
-    if (state.success) clearErrors()
-  }, [state.success, clearErrors, hasServerValidation])
 }

@@ -1,7 +1,6 @@
 'use client'
 
-import { useId, useMemo, useRef, useState } from 'react'
-import z from 'zod'
+import { useId, useMemo, useState } from 'react'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/src/components/shadcn/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/shadcn/select'
@@ -38,25 +37,36 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const [drafts, setDrafts] = useState(() => ({ billing: buildCreateCustomer(order, 'billing'), shipping: buildCreateCustomer(order, 'shipping') }))
   const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
   const [selected, setSelected] = useState<'billing' | 'shipping' | null>('billing')
-  const submitting = useRef(false)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
 
-  const { form, baseFieldProps } = useRHF(schema, {
-    mode: 'onChange',
-    delayError: 150,
-    defaultValues: () => ({ ...drafts.billing, country_code: customerCountries.find((country) => country === drafts.billing.country_code) }),
-  })
+  const { form, baseFieldProps, runServerValidation, isServerValidationPending } = useRHF(
+    schema,
+    {
+      mode: 'onChange',
+      delayError: 150,
+      defaultValues: () => ({ ...drafts.billing, country_code: customerCountries.find((country) => country === drafts.billing.country_code) }),
+    },
+    {
+      serverAction: createCustomerAction,
+      initialActionState: { success: false },
+      onSuccess: ({ customerId }) => {
+        onCreated(customerId)
+        onClose()
+      },
+      onServerError: () => t('failed'),
+    },
+  )
 
   const {
     handleSubmit,
     clearErrors,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting: isFormSubmitting },
     reset: resetInputs,
     trigger,
     getValues,
     control,
   } = form
+  const isSubmitting = isFormSubmitting || isServerValidationPending
 
   const selectAddress = (source: 'billing' | 'shipping') => {
     const currentDraft = getValues()
@@ -66,30 +76,11 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
     setSelected(source)
   }
 
-  const onSubmit = async (data: z.output<typeof schema>) => {
-    if (!selected || submitting.current) return
-    submitting.current = true
-    clearErrors('root')
-    try {
-      const result = await createCustomerAction(data)
-      if (result.error) {
-        setError('root', { type: 'server', message: t(result.error) })
-        return
-      }
-      onCreated(result.customerId)
-      onClose()
-    } catch {
-      setError('root', { type: 'server', message: t('failed') })
-    } finally {
-      submitting.current = false
-    }
-  }
-
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !submitting.current) onClose()
+        if (!open && !isSubmitting) onClose()
       }}>
       <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
         <DialogHeader className='border-b border-b-neutral-400/80 pb-3 text-left dark:border-b-neutral-500/80'>
@@ -100,7 +91,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
         <Form {...form}>
           <form
             noValidate
-            onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+            onSubmit={handleSubmit(runServerValidation)}
             onChange={(event) => {
               clearErrors('root')
               // A company name also resolves the last-name-or-company error.
