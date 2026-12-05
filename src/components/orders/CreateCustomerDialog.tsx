@@ -44,7 +44,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const { form, baseFieldProps } = useRHF(schema, {
     mode: 'onChange',
     delayError: 150,
-    defaultValues: () => ({ ...drafts.billing, country_code: undefined }),
+    defaultValues: () => ({ ...drafts.billing, country_code: customerCountries.find((country) => country === drafts.billing.country_code) }),
   })
 
   const {
