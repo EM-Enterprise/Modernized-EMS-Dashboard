@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFormControl, FormState } from 'react-hook-form'
 import { z } from 'zod'
-import { createServerActionRunner, ServerSubmission } from './serverAction'
+import { createServerActionRunner, ServerActionSubmission } from './serverAction'
 import type { RHFServerState, UseRHFOptions } from './type'
 
 const schema = z.object({ name: z.string().trim().min(1) })
@@ -28,7 +28,7 @@ function setup() {
       formState = state
     },
   })
-  const submissions: ServerSubmission<State>[] = []
+  const submissions: ServerActionSubmission<State>[] = []
   const run = createServerActionRunner<Values, State>(initialState, form, (state) => submissions.push(state))
   return { form, run, submissions, getFormState: () => formState }
 }
@@ -61,8 +61,8 @@ test('client validation prevents the action; valid submission awaits the action 
   const submission = form.handleSubmit((values) => run(values, options))()
   await started.promise
   assert.equal(getFormState().isSubmitting, true)
-  assert.equal(submissions.at(-1)?.pending, true)
-  assert.equal(submissions.at(-1)?.succeeded, false)
+  assert.equal(submissions.at(-1)?.isPending, true)
+  assert.equal(submissions.at(-1)?.actionSucceeded, false)
   assert.equal(createdId, undefined)
 
   response.resolve({ success: true, customerId: 42 })
@@ -70,8 +70,8 @@ test('client validation prevents the action; valid submission awaits the action 
   assert.equal(createdId, 42)
   assert.equal(getFormState().isSubmitting, false)
   assert.equal(getFormState().isSubmitSuccessful, true)
-  assert.equal(submissions.at(-1)?.succeeded, true)
-  assert.equal(submissions.at(-1)?.pending, false)
+  assert.equal(submissions.at(-1)?.actionSucceeded, true)
+  assert.equal(submissions.at(-1)?.isPending, false)
   assert.equal(form.getValues('name'), ' Alice ', 'submission does not reset editable values')
 })
 
@@ -116,11 +116,11 @@ test('submission stays pending until an asynchronous success callback finishes',
     },
   )
   await callbackStarted.promise
-  assert.equal(submissions.at(-1)?.pending, true)
+  assert.equal(submissions.at(-1)?.isPending, true)
   callbackFinished.resolve()
   await submission
-  assert.equal(submissions.at(-1)?.pending, false)
-  assert.equal(submissions.at(-1)?.succeeded, true)
+  assert.equal(submissions.at(-1)?.isPending, false)
+  assert.equal(submissions.at(-1)?.actionSucceeded, true)
 })
 
 test('server validation errors reach RHF before submission finishes and previous result reaches the next action', async () => {
@@ -138,7 +138,7 @@ test('server validation errors reach RHF before submission finishes and previous
   assert.equal(form.getFieldState('name').error?.message, 'Already exists & Choose another')
   assert.equal(getFormState().errors?.root?.message, 'Cannot create customer')
   assert.equal(getFormState().isSubmitSuccessful, false)
-  assert.equal(submissions.at(-1)?.succeeded, false)
+  assert.equal(submissions.at(-1)?.actionSucceeded, false)
   assert.equal(callbacks, 0)
 
   await form.handleSubmit((values) =>
@@ -173,8 +173,8 @@ test('an optional exception mapper produces a root error and allows retry after 
   )()
   assert.equal(getFormState().errors?.root?.message, 'Please try again')
   assert.equal(getFormState().isSubmitSuccessful, false)
-  assert.equal(submissions.at(-1)?.pending, false)
-  assert.equal(submissions.at(-1)?.succeeded, false)
+  assert.equal(submissions.at(-1)?.isPending, false)
+  assert.equal(submissions.at(-1)?.actionSucceeded, false)
   const result = await run({ name: 'Alice' }, { initialActionState: initialState, serverAction: async () => ({ success: true, customerId: 42 }) })
   assert.equal(result?.success, true)
 })
@@ -194,8 +194,8 @@ test('unhandled action exceptions propagate and release the pending guard', asyn
     ),
     (error) => error === failure,
   )
-  assert.equal(submissions.at(-1)?.pending, false)
-  assert.equal(submissions.at(-1)?.succeeded, false)
+  assert.equal(submissions.at(-1)?.isPending, false)
+  assert.equal(submissions.at(-1)?.actionSucceeded, false)
 })
 
 test('success callback exceptions propagate without being mapped as action failures', async () => {
@@ -220,8 +220,8 @@ test('success callback exceptions propagate without being mapped as action failu
     (error) => error === failure,
   )
   assert.equal(mapped, false)
-  assert.equal(submissions.at(-1)?.state.success, true)
-  assert.equal(submissions.at(-1)?.pending, false)
+  assert.equal(submissions.at(-1)?.actionState.success, true)
+  assert.equal(submissions.at(-1)?.isPending, false)
 })
 
 test('retry clears only errors owned by the runner, preserving newer client errors', async () => {
