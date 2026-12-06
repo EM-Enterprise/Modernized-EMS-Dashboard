@@ -8,31 +8,34 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadc
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { GenericBreadcrumb } from '@/src/components/Shared/Breadcrumb/GenericBreadcrumb'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
+import { OrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
 import type { OrderDetailsData } from './order-details'
-import { OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
+import { OrderActionButton, OrderActionsMenu } from './OrderActions'
 import { OrderActionsProvider, useOrderActions } from './OrderActionsProvider'
 import OrderStatusBadge from './OrderStatusBadge'
+import { CustomerRegisteredBadge, InvoiceParkedBadge } from './OrderStatusBadges'
 import PaymentMethodIcon from './PaymentMethodIcon'
 
-function Section({ title, icon: Icon, children }: { title: string; icon: typeof Package; children: ReactNode }) {
+function Section({ title, icon: Icon, children, status }: { title: string; icon: typeof Package; children: ReactNode; status?: ReactNode }) {
   return (
     <Card className='gap-5 bg-background-z-1/30 shadow-none'>
-      <CardHeader>
+      <CardHeader className='flex flex-row flex-wrap items-start justify-between gap-3'>
         <CardTitle>
           <h2 className='flex items-center gap-2 text-sm font-semibold'>
             <Icon aria-hidden='true' className='size-4 text-muted-foreground' />
             {title}
           </h2>
         </CardTitle>
+        {status && <div className='ml-auto flex flex-wrap justify-end gap-2'>{status}</div>}
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
   )
 }
 
-export default function OrderDetails({ order }: { order: OrderDetailsData }) {
+export default function OrderDetails({ order, orderStatus }: { order: OrderDetailsData; orderStatus: OrderStatus }) {
   return (
-    <OrderActionsProvider key={order.id} order={order}>
+    <OrderActionsProvider key={order.id} order={order} orderStatus={orderStatus}>
       <OrderDetailsContent order={order} />
     </OrderActionsProvider>
   )
@@ -43,7 +46,7 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
   const t = useScopedI18n('OrderDetails')
   const locale = useCurrentLocale()
 
-  const { actions, existingCustomerId: existingCustomerId } = useOrderActions()
+  const { actions, orderStatus, isRefreshing } = useOrderActions()
   const base = `/${locale}/orders`
   const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: order.currency }).format(value)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
@@ -217,11 +220,19 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
         </div>
 
         <aside className='min-w-0 space-y-6'>
-          <Section title={shared('customer')} icon={UserRound}>
+          <Section
+            title={shared('customer')}
+            icon={UserRound}
+            status={
+              <div className='space-y-2 text-right' aria-live='polite' aria-busy={isRefreshing}>
+                <div className='flex flex-wrap justify-end gap-2'>
+                  <CustomerRegisteredBadge orderStatus={orderStatus} isRefreshing={isRefreshing} />
+                </div>
+              </div>
+            }>
             <div className='space-y-4'>
               <div>
                 <p className='font-medium'>{order.customer || shared('guest')}</p>
-                <p className='mt-1 text-xs text-muted-foreground'>{order.customerId ? t('customerAccount', { id: order.customerId }) : shared('guest')}</p>
               </div>
               <div className='space-y-2 text-sm'>
                 {order.email && (
@@ -237,8 +248,8 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
                   </a>
                 )}
               </div>
-              <div className='space-y-3 border-t pt-4'>
-                {order.customerId ? (
+              {order.customerId > 0 && (
+                <div className='space-y-3 border-t pt-4'>
                   <>
                     {order.history ? (
                       <>
@@ -272,15 +283,16 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
                       <Link href={`${base}?customer=${order.customerId}`}>{t('viewCustomerOrders')}</Link>
                     </Button>
                   </>
-                ) : (
-                  <p className='text-sm/relaxed text-muted-foreground'>{t('guestHistory')}</p>
-                )}
+                </div>
+              )}
+
+              <div className='space-y-3 border-t pt-4'>
+                <OrderActionButton action={actions.createCustomer} fullWidth />
               </div>
-              <RegisterActionPlaceholder kind='customer' actions={actions} customerId={existingCustomerId} />
             </div>
           </Section>
 
-          <Section title={t('paymentSummary')} icon={CreditCard}>
+          <Section title={t('paymentSummary')} icon={CreditCard} status={<OrderStatusBadge status={order.payment} />}>
             <dl className='space-y-3'>
               {totalRow(t('subtotal'), order.subtotal)}
               {order.discount > 0 && totalRow(t('discount'), -order.discount, false, order.coupons.join(', '))}
@@ -290,12 +302,17 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
               {totalRow(shared('total'), order.total, true)}
               {order.refunded > 0 && totalRow(shared('refunded'), order.refunded)}
             </dl>
-            <div className='mt-5 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm'>
-              <span className='text-muted-foreground'>{order.paymentMethodTitle || '—'}</span>
-              <OrderStatusBadge status={order.payment} />
-            </div>
-            <div className='mt-4'>
-              <RegisterActionPlaceholder kind='invoice' actions={actions} />
+            <div className='mt-5 space-y-4 border-t pt-4'>
+              <div className='flex flex-col gap-1'>
+                <div className='flex flex-wrap items-center justify-between gap-2 text-sm' aria-live='polite' aria-busy={isRefreshing}>
+                  <span className='text-muted-foreground'>{t('register.invoiceLabel')}</span>
+                  <InvoiceParkedBadge status={orderStatus.invoice} isRefreshing={isRefreshing} />
+                </div>
+                {orderStatus.invoice.state === 'found' && (
+                  <p className='text-xs text-muted-foreground'>{t('register.invoiceReference', { names: orderStatus.invoice.parkedInvoices.map((i) => i.name).join(', ') })}</p>
+                )}
+              </div>
+              <OrderActionButton action={actions.parkInvoice} fullWidth />
             </div>
           </Section>
 

@@ -9,6 +9,7 @@ import Field from '@/src/components/Shared/form/Field'
 import FormFieldError from '@/src/components/Shared/form/FormFieldError'
 import useRHF from '@/src/hooks/Shared/form/useRHF'
 import { useCurrentLocale, useI18n, useScopedI18n } from '@/src/i18n/client-localization'
+import { OrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
 import { createCustomerAction } from '@/src/lib/orders/createCustomerAction'
 import { buildCreateCustomer, customerCountries, getExtendedCustomerSchema, sameCustomerAddress } from '@/src/lib/orders/extendedCustomerSchema'
 import { cn } from '@/src/lib/Shared/utils'
@@ -28,7 +29,7 @@ const customerFields = [
   { name: 'country_code', className: 'sm:col-span-6' },
 ] as const
 
-export default function CreateCustomerDialog({ order, onClose, onCreated }: { order: OrderDetailsData; onClose: () => void; onCreated: (id: number) => void }) {
+export default function CreateCustomerDialog({ order, orderStatus, onClose, onCreated }: { order: OrderDetailsData; orderStatus: OrderStatus; onClose: () => void; onCreated: (id: number) => void }) {
   const t = useScopedI18n('OrderActions.customerDialog')
   const locale = useCurrentLocale()
   const translator = useI18n()
@@ -36,7 +37,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
   const id = useId()
   const [drafts, setDrafts] = useState(() => ({ billing: buildCreateCustomer(order, 'billing'), shipping: buildCreateCustomer(order, 'shipping') }))
   const [identical] = useState(() => sameCustomerAddress(drafts.billing, drafts.shipping))
-  const [selected, setSelected] = useState<'billing' | 'shipping' | null>('billing')
+  const [selected, setSelected] = useState<'billing' | 'shipping'>(orderStatus.billing.state === 'found' && orderStatus.shipping.state !== 'found' ? 'shipping' : 'billing')
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
 
   const { form, baseFieldProps, runServerValidation, isServerValidationPending } = useRHF(
@@ -44,7 +45,7 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
     {
       mode: 'onChange',
       delayError: 150,
-      defaultValues: () => ({ ...drafts.billing, country_code: customerCountries.find((country) => country === drafts.billing.country_code) }),
+      defaultValues: () => ({ ...drafts[selected], country_code: customerCountries.find((country) => country === drafts[selected].country_code) }),
     },
     {
       serverAction: createCustomerAction,
@@ -105,9 +106,18 @@ export default function CreateCustomerDialog({ order, onClose, onCreated }: { or
                   const address = order[source]
                   return (
                     <label key={source} className='flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-ring dark:has-checked:border-ring'>
-                      <input type='radio' name={`${id}-address`} value={source} checked={selected === source} onChange={() => selectAddress(source)} className='mt-1' />
+                      <input
+                        type='radio'
+                        name={`${id}-address`}
+                        value={source}
+                        checked={selected === source}
+                        disabled={orderStatus[source].state === 'found'}
+                        onChange={() => selectAddress(source)}
+                        className='mt-1'
+                      />
                       <span className='min-w-0 text-sm'>
                         <span className='block font-medium'>{t(identical ? 'combinedAddress' : source)}</span>
+                        {orderStatus[source].state === 'found' && <span className='mt-1 block text-xs text-muted-foreground'>{t('alreadyRegistered')}</span>}
                         <span className='mt-1 block whitespace-pre-line text-muted-foreground'>
                           {[address.name, ...address.lines, address.country].filter(Boolean).join('\n') || t('emptyAddress')}
                         </span>
