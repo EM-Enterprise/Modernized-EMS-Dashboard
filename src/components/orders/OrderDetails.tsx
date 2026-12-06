@@ -3,10 +3,10 @@
 import { CalendarDays, Check, CircleDollarSign, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Truck, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/src/components/shadcn/breadcrumb'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadcn/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
+import { GenericBreadcrumb } from '@/src/components/Shared/Breadcrumb/GenericBreadcrumb'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import type { OrderDetailsData } from './order-details'
 import { OrderActionButton, OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
@@ -77,19 +77,7 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
 
   return (
     <div className='@container/order-details mx-auto w-full max-w-[120rem] space-y-6'>
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href={base}>{shared('title')}</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>#{order.number}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <GenericBreadcrumb currentPageLabel={`#${order.number}`} />
       <header className='flex flex-wrap items-start justify-between gap-4'>
         <div className='space-y-2'>
           <div className='flex flex-wrap items-center gap-3'>
