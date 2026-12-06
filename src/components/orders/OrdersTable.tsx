@@ -334,7 +334,10 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
                       const Icon = icons[header.column.id]
                       const direction = header.column.getIsSorted()
                       return (
-                        <TableHead key={header.id} aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined} className='h-10 px-3 text-sm text-muted-foreground'>
+                        <TableHead
+                          key={header.id}
+                          aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}
+                          className='h-10 px-3 text-sm text-muted-foreground first:pl-6 last:pr-4'>
                           {header.column.getCanSort() ? (
                             <button
                               type='button'
@@ -365,7 +368,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
                   table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className='px-3 py-2.5 text-sm text-muted-foreground'>
+                        <TableCell key={cell.id} className='px-3 py-2.5 text-sm text-muted-foreground first:pl-6 last:pr-4'>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
