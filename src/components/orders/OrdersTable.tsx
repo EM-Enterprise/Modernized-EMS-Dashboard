@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconBrandPaypalFilled, IconBrandStripeFilled } from '@tabler/icons-react'
 import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Eye, Hash, Layers, LoaderCircle, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
@@ -16,22 +15,11 @@ import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import { loadOrdersAction } from '@/src/lib/orders/loadOrdersAction'
 import type { OrderRow } from './order-row'
 import OrderStatusBadge, { orderStatusLabelKey } from './OrderStatusBadge'
+import PaymentMethodIcon from './PaymentMethodIcon'
 
 const views = ['all', 'unfulfilled', 'unpaid', 'open', 'closed', 'localDelivery'] as const
 type View = (typeof views)[number]
 const fulfilled = (order: OrderRow) => ['shipped', 'delivered', 'no-shipping-needed'].includes(order.fulfillment)
-
-function PaymentMethodIcon({ method, title }: { method: string; title: string }) {
-  const identifier = method.trim().toLowerCase()
-  const label = title.toLowerCase()
-  const iconProps = { 'aria-hidden': true, 'className': 'size-4 shrink-0 text-muted-foreground' } as const
-
-  // Card labels describe the payment method more precisely than the gateway ID.
-  if (/\b(?:kredit|debit|credit)(?:karte|card)?\b/.test(label)) return <CreditCard {...iconProps} />
-  if (/^(paypal|ppcp)([_-]|$)/.test(identifier) || /\bpaypal\b/.test(label)) return <IconBrandPaypalFilled {...iconProps} />
-  if (/^stripe([_-]|$)/.test(identifier) || /\bstripe\b/.test(label)) return <IconBrandStripeFilled {...iconProps} />
-  return <CreditCard {...iconProps} />
-}
 
 function Filter({
   label,

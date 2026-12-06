@@ -1,4 +1,5 @@
 'use client'
+
 import { CalendarDays, Check, CircleDollarSign, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Truck, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -11,6 +12,7 @@ import type { OrderDetailsData } from './order-details'
 import { OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
 import { OrderActionsProvider, useOrderActions } from './OrderActionsProvider'
 import OrderStatusBadge from './OrderStatusBadge'
+import PaymentMethodIcon from './PaymentMethodIcon'
 
 function Section({ title, icon: Icon, children }: { title: string; icon: typeof Package; children: ReactNode }) {
   return (
@@ -95,10 +97,22 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
         </div>
       </header>
 
-      <div className='grid gap-6 @lg/order-details:grid-cols-3'>
+      <div className='grid gap-6 @xl/order-details:grid-cols-2 @2xl/order-details:grid-cols-4'>
         {[
           { label: shared('total'), icon: ShoppingBag, content: <span className='text-lg font-semibold tabular-nums'>{money(order.total)}</span> },
           { label: shared('payment'), icon: CircleDollarSign, content: <OrderStatusBadge status={order.payment} /> },
+          {
+            label: shared('paymentMethod'),
+            icon: CreditCard,
+            content: order.paymentMethodTitle ? (
+              <span className='flex min-w-0 items-center gap-2 text-sm font-medium'>
+                <PaymentMethodIcon method={order.paymentMethod} title={order.paymentMethodTitle} />
+                <span className='min-w-0 wrap-break-word'>{order.paymentMethodTitle}</span>
+              </span>
+            ) : (
+              '—'
+            ),
+          },
           { label: shared('fulfillment'), icon: Truck, content: <OrderStatusBadge status={order.fulfillment} dot /> },
         ].map(({ label, icon: Icon, content }) => (
           <Card key={label} className='gap-3 bg-background-z-1/30 py-4 shadow-none'>
