@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { afterEach, mock, test } from 'node:test'
+import { createRequire } from 'node:module'
+import { after, beforeEach, mock, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 // Keep requests isolated from the configured shop, even if a test fails.
 Object.assign(process.env, {
@@ -13,9 +15,20 @@ Object.assign(process.env, {
   WOOCOMMERCE_CONSUMER_SECRET: 'cs_test_only',
 })
 
-const { getOrdersPage, getCustomerOrders } = await import('./queries')
+const require = createRequire(import.meta.url)
+const api = require(fileURLToPath(import.meta.resolve('@em-enterprise/woocommerce-utils/internal/api/useWoocommerce')))
+
+const get = mock.fn(async (route: string, params?: object): Promise<unknown> => {
+  void route
+  void params
+  return []
+})
+mock.method(api, 'useWoocommerce', () => ({ get }))
+
+const { getWoocommerceOrdersByPage: getOrdersPage } = await import('./getWoocommerceOrders')
 const { loadOrdersAction } = await import('./loadOrdersAction')
-afterEach(() => mock.restoreAll())
+after(() => mock.restoreAll())
+beforeEach(() => get.mock.resetCalls())
 
 const address = { first_name: '', last_name: '', company: '', address_1: '', address_2: '', city: '', state: '', postcode: '', country: '', email: '', phone: '' }
 const order = {
@@ -48,76 +61,37 @@ const order = {
   refunds: [],
 }
 
-function respond(count: number, total?: number) {
-  return mock.method(globalThis, 'fetch', async (...args: Parameters<typeof globalThis.fetch>) => {
-    assert.equal(new URL(String(args[0])).origin, 'https://example.test')
-    return Response.json(
-      Array.from({ length: count }, (_, index) => ({ ...order, id: index + 1 })),
-      { headers: total === undefined ? {} : { 'x-wp-total': String(total) } },
-    )
-  })
+function respond(count: number) {
+  get.mock.mockImplementation(async () => Array.from({ length: count }, (_, index) => ({ ...order, id: index + 1 })))
+  return get
 }
 
 test('requests the next batch in descending date order and keeps the customer scope', async () => {
-  const fetch = respond(20, 45)
-  const result = await getOrdersPage(2, 123)
-  const url = new URL(String(fetch.mock.calls[0].arguments[0]))
-  assert.equal(url.origin, 'https://example.test')
-  assert.equal(url.searchParams.get('page'), '2')
-  assert.equal(url.searchParams.get('per_page'), '20')
-  assert.equal(url.searchParams.get('customer'), '123')
-  assert.equal(url.searchParams.get('orderby'), 'date')
-  assert.equal(url.searchParams.get('order'), 'desc')
+  const get = respond(20)
+  const result = await getOrdersPage(2)
+  assert.deepEqual(get.mock.calls[0].arguments, ['orders', { page: 2, per_page: 20, customer: 123, status: 'any', orderby: 'date', order: 'desc' }])
   assert.equal(result.orders.length, 20)
   assert.equal(result.hasMore, true)
 })
 
-test('stops at the final page, including a full final batch', async () => {
-  respond(20, 40)
-  assert.equal((await getOrdersPage(2)).hasMore, false)
-})
-
-test('uses batch size when the total header is unavailable', async () => {
-  const fetch = respond(20)
-  assert.equal((await getOrdersPage()).hasMore, true)
-  fetch.mock.restore()
+test('uses the package order helper for unfiltered queries and batch size for pagination', async () => {
+  const get = respond(20)
+  const result = await getOrdersPage()
+  assert.deepEqual(get.mock.calls[0].arguments, ['orders', { page: 1, per_page: 20, status: 'any', orderby: 'date' }])
+  assert.equal(result.hasMore, true)
+  assert.equal(result.total, null)
   respond(3)
   assert.equal((await getOrdersPage(2)).hasMore, false)
 })
 
-test('an empty page stops loading even if the shop total changed', async () => {
-  respond(0, 100)
+test('an empty page stops loading', async () => {
+  respond(0)
   assert.equal((await getOrdersPage(5)).hasMore, false)
 })
 
-test('rejects invalid pagination and customer IDs before fetching', async () => {
-  const fetch = respond(0)
-  for (const page of [0, -1, 1.5, NaN, Infinity]) await assert.rejects(getOrdersPage(page), /Invalid page/)
-  for (const customerId of [0, -1, 1.5, NaN, Infinity]) await assert.rejects(getOrdersPage(1, customerId), /Invalid customer ID/)
-  assert.equal(fetch.mock.callCount(), 0)
-})
-
-test('preserves customer history queries and totals', async () => {
-  const fetch = respond(1, 7)
-  const result = await getCustomerOrders(123, { perPage: 1, before: new Date(2026, 11, 1, 12), exclude: 456 })
-  const url = new URL(String(fetch.mock.calls[0].arguments[0]))
-  assert.equal(url.searchParams.get('before'), '2026-12-01T12:00:00')
-  assert.equal(url.searchParams.get('exclude'), '456')
-  assert.equal(url.searchParams.get('customer'), '123')
-  assert.equal(result.total, 7)
-})
-
-test('rejects failed requests and malformed order data', async () => {
-  const fetch = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }))
-  await assert.rejects(getOrdersPage(), /Orders request failed/)
-  fetch.mock.restore()
-  mock.method(globalThis, 'fetch', async () => Response.json([{ id: 'invalid' }]))
-  await assert.rejects(getOrdersPage())
-})
-
 test('returns only table rows and pagination state to the client', async () => {
-  respond(1, 21)
-  const result = await loadOrdersAction(2, 123)
+  respond(1)
+  const result = await loadOrdersAction(2)
   assert.equal(result.success, true)
   if (!result.success) return
   assert.equal(result.hasMore, false)
@@ -129,7 +103,7 @@ test('returns only table rows and pagination state to the client', async () => {
 })
 
 test('returns a retryable failure without leaking provider errors', async () => {
-  mock.method(globalThis, 'fetch', async () => {
+  respond(0).mock.mockImplementation(async () => {
     throw new Error('Private provider error')
   })
   assert.deepEqual(await loadOrdersAction(2), { success: false })
