@@ -1,7 +1,7 @@
 import 'server-only'
 import type { OrderDetailsData } from '@/src/components/orders/order-details'
 import { CustomerRegisteredStatus, lookupCustomer } from '@/src/lib/orders/(status)/customer/lookupCustomer'
-import { lookupParkedInvoice,ParkedInvoiceStatus } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
+import { lookupParkedInvoice, ParkedInvoiceStatus } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
 import { buildCreateCustomer, sameCustomerAddress } from '../extendedCustomerSchema'
 
 export type OrderStatus = { billing: CustomerRegisteredStatus; shipping: CustomerRegisteredStatus; invoice: ParkedInvoiceStatus }
