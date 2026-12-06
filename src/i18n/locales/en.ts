@@ -205,7 +205,31 @@ export default {
     noTracking: 'No tracking number has been added yet.',
     notFound: 'Order not found',
     notFoundDescription: 'This order does not exist or is no longer available.',
-    loading: 'Loading order details…'
+    loading: 'Loading order details…',
+    register: {
+      billing: 'Billing',
+      shipping: 'Shipping',
+      found: 'Registered',
+      missing: 'Not registered',
+      unavailable: 'Status unavailable',
+      incomplete: 'Address incomplete',
+      ambiguous: 'Multiple matches',
+      checking: 'Checking…',
+      foundDescription: 'A matching name and address exists in HelloCash.',
+      missingDescription: 'No customer with this name and address was found in HelloCash.',
+      unavailableDescription: 'The HelloCash lookup failed. Use Actions → Refresh to try again.',
+      incompleteDescription: 'The name or address is incomplete, so a reliable match cannot be made.',
+      ambiguousDescription: 'Several HelloCash customers match this name and address. Review the register before creating another customer.',
+      customerReference: 'HelloCash customer #{id}. Name and address match.',
+      invoiceLabel: 'HelloCash invoice',
+      parked: 'Parked',
+      notParked: 'Not parked',
+      invoiceReference: 'Parked invoice: {names}',
+      invoiceMissingDescription: 'No open parked invoice was found with this order ID in its title.',
+      bothMissingDescription: 'No HelloCash customer matches the billing or shipping name and address.',
+      unconfirmed: 'Not verified',
+      customerUnconfirmedDescription: 'A reliable HelloCash customer match could not be confirmed. Check the address details or refresh the register status.'
+    }
   },
   OrderActions: {
     menu: 'Actions',
@@ -256,7 +280,10 @@ export default {
         Frau: 'Ms'
       },
       duplicate: 'A customer with this already exists in helloCash. No new customer was created.',
-      lookupFailed: 'Existing customers could not be checked. No customer was created. Please try again.'
-    }
+      lookupFailed: 'Existing customers could not be checked. No customer was created. Please try again.',
+      alreadyRegistered: 'Already registered in HelloCash'
+    },
+    refreshing: 'Refreshing…',
+    registerRefreshFailed: 'HelloCash status could not be refreshed.'
   }
 } as const

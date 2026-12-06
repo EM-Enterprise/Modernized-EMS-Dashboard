@@ -69,16 +69,9 @@ export function OrderActionsMenu({ actions }: { actions: Actions }) {
   )
 }
 
-export function RegisterActionPlaceholder({ kind, actions, customerId }: { kind: 'customer' | 'invoice'; actions: Actions; customerId?: number }) {
-  const t = useScopedI18n('OrderActions')
+export function RegisterActionFooter({ kind, actions }: { kind: 'customer' | 'invoice'; actions: Actions }) {
   return (
     <div className='space-y-3 border-t pt-4'>
-      <dl className='text-sm'>
-        <div className='flex flex-wrap items-baseline justify-between gap-2'>
-          <dt className='text-muted-foreground'>{t(kind === 'customer' ? 'createCustomer_card_label' : 'parkInvoice_card_label')}</dt>
-          <dd>{kind === 'customer' && customerId !== undefined ? t('customerCreated', { id: customerId }) : t('notChecked')}</dd>
-        </div>
-      </dl>
       <OrderActionButton action={kind === 'customer' ? actions.createCustomer : actions.parkInvoice} fullWidth />
     </div>
   )

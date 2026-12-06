@@ -204,7 +204,31 @@
     "noTracking": "Es wurde noch keine Sendungsnummer hinzugefügt.",
     "notFound": "Bestellung nicht gefunden",
     "notFoundDescription": "Diese Bestellung existiert nicht oder ist nicht mehr verfügbar.",
-    "loading": "Bestelldetails werden geladen…"
+    "loading": "Bestelldetails werden geladen…",
+    "register": {
+      "billing": "Rechnung",
+      "shipping": "Lieferung",
+      "found": "Hellocash Kunde",
+      "missing": "Kein Hellocash Kunde",
+      "unavailable": "Status nicht verfügbar",
+      "incomplete": "Adresse unvollständig",
+      "ambiguous": "Mehrere Treffer",
+      "checking": "Wird geprüft…",
+      "foundDescription": "Ein passender Name mit dieser Adresse ist in HelloCash vorhanden.",
+      "missingDescription": "Kein Kunde mit diesem Namen und dieser Adresse wurde in HelloCash gefunden.",
+      "unavailableDescription": "Die HelloCash-Abfrage ist fehlgeschlagen. Versuche es über Aktionen → Aktualisieren erneut.",
+      "incompleteDescription": "Name oder Adresse sind unvollständig. Ein zuverlässiger Abgleich ist nicht möglich.",
+      "ambiguousDescription": "Mehrere HelloCash-Kunden passen zu diesem Namen und dieser Adresse. Prüfe die Kassa, bevor du einen weiteren Kunden anlegst.",
+      "customerReference": "HelloCash-Kunde #{id}. Name und Adresse stimmen überein.",
+      "invoiceLabel": "HelloCash-Rechnung",
+      "parked": "Geparkt",
+      "notParked": "Nicht geparkt",
+      "invoiceReference": "Geparkte Rechnung: {names}",
+      "invoiceMissingDescription": "Keine offene geparkte Rechnung mit dieser Bestell-ID im Titel gefunden.",
+      "bothMissingDescription": "Kein HelloCash-Kunde passt zum Namen und zur Rechnungs- oder Lieferadresse.",
+      "unconfirmed": "Nicht verifiziert",
+      "customerUnconfirmedDescription": "Ein zuverlässiger HelloCash-Kundenabgleich konnte nicht bestätigt werden. Prüfe die Adressdaten oder aktualisiere den Kassenstatus."
+    }
   },
   "OrderActions": {
     "menu": "Aktionen",
@@ -255,7 +279,10 @@
         "Frau": "Frau"
       },
       "duplicate": "Dieser Kunde existiert bereits. Es wurde kein neuer Kunde angelegt.",
-      "lookupFailed": "Vorhandene Kunden konnten nicht geprüft werden. Es wurde kein Kunde angelegt. Bitte versuche es erneut."
-    }
+      "lookupFailed": "Vorhandene Kunden konnten nicht geprüft werden. Es wurde kein Kunde angelegt. Bitte versuche es erneut.",
+      "alreadyRegistered": "Bereits in HelloCash registriert"
+    },
+    "refreshing": "Wird aktualisiert…",
+    "registerRefreshFailed": "Der HelloCash-Status konnte nicht aktualisiert werden."
   }
 }

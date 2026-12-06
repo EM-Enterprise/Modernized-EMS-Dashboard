@@ -5,6 +5,7 @@ import OrderDetails from '@/src/components/orders/OrderDetails'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import getWoocommerceApi from '@/src/hooks/Shared/Woocommerce'
 import { getScopedI18n } from '@/src/i18n/server-localization'
+import { getOrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
 import { getCustomerHistory } from '@/src/lib/orders/queries'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +32,6 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ l
     )
   }
   if (!order) notFound()
-  const history = await getCustomerHistory(order)
-  return <OrderDetails key={order.id} order={toOrderDetails(order, history)} />
+  const [history, orderStatus] = await Promise.all([getCustomerHistory(order), getOrderStatus(toOrderDetails(order, null))])
+  return <OrderDetails key={order.id} order={toOrderDetails(order, history)} orderStatus={orderStatus} />
 }
