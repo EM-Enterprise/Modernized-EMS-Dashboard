@@ -149,7 +149,7 @@ export default {
     adjustFilters: 'Try a different search or clear your filters.',
     empty: 'No orders yet',
     emptyDescription: 'New orders will appear here when customers place them.',
-    showing: 'Showing {count} of {total} loaded orders',
+    showing: 'Matches: {count} · Loaded orders: {total}',
     completed: 'Completed',
     processing: 'Processing',
     onHold: 'On hold',
@@ -159,7 +159,10 @@ export default {
     loadMoreError: 'More orders could not be loaded.',
     retry: 'Try again',
     allLoaded: 'All orders loaded',
-    searchLoaded: 'Filters apply to loaded orders. Scroll down to load more.',
+    searchLoaded: 'Filters apply to loaded orders. Use “Load next 20 orders” to search more.',
+    showingAll: 'Matches across all orders: {count}',
+    noMatchesLoaded: 'No matches in {count} loaded orders',
+    loadNextBatch: 'Load next 20 orders',
     customerFilter: 'Orders for {customer}'
   },
   OrderDetails: {
