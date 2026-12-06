@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GenericBreadcrumb } from '@/src/components/Shared/Breadcrumb/GenericBreadcrumb'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import type { OrderDetailsData } from './order-details'
-import { OrderActionButton, OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
+import { OrderActionsMenu, RegisterActionPlaceholder } from './OrderActions'
 import { OrderActionsProvider, useOrderActions } from './OrderActionsProvider'
 import OrderStatusBadge from './OrderStatusBadge'
 
@@ -92,11 +92,6 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
           </p>
         </div>
         <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
-          <Button asChild variant='outline' size='sm'>
-            <Link href={base}>{t('allOrders')}</Link>
-          </Button>
-          <OrderActionButton action={actions.draftInvoice} primary />
-          <OrderActionButton action={actions.refreshStatus} />
           <OrderActionsMenu actions={actions} />
         </div>
       </header>
