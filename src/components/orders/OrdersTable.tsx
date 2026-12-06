@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconBrandPaypalFilled, IconBrandStripeFilled } from '@tabler/icons-react'
 import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Hash, Layers, LoaderCircle, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Eye, Hash, Layers, LoaderCircle, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/src/components/shadcn/dropdown-menu'
@@ -11,6 +11,7 @@ import { Input } from '@/src/components/shadcn/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/shadcn/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/shadcn/tabs'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/shadcn/tooltip'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import { loadOrdersAction } from '@/src/lib/orders/loadOrdersAction'
 import type { OrderRow } from './order-row'
@@ -168,11 +169,20 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
       accessorKey: 'number',
       header: t('orderId'),
       cell: ({ row }) => (
-        <Link
-          href={`/${locale}/orders/${row.original.id}`}
-          className='rounded-sm font-medium text-foreground underline decoration-ring-subtle underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'>
-          {row.original.number}
-        </Link>
+        <Tooltip delayDuration={300}>
+          <TooltipTrigger asChild>
+            <Link
+              href={`/${locale}/orders/${row.original.id}`}
+              aria-label={t('viewOrder', { number: row.original.number })}
+              className='group -my-1 inline-flex min-h-8 items-center gap-2 rounded-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'>
+              <span className='underline decoration-ring-subtle underline-offset-4 group-hover:decoration-current'>{row.original.number}</span>
+              <span className='inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors group-hover:bg-muted group-hover:text-foreground group-focus-visible:bg-muted group-focus-visible:text-foreground'>
+                <Eye aria-hidden='true' className='size-4' />
+              </span>
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={4}>{t('viewOrderDetails')}</TooltipContent>
+        </Tooltip>
       ),
     },
     { accessorKey: 'customer', header: t('customer'), cell: ({ row }) => <span className='text-foreground'>{row.original.customer || t('guest')}</span> },

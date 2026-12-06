@@ -116,6 +116,8 @@ export default {
     open: 'Offen',
     closed: 'Abgeschlossen',
     localDelivery: 'Lokale Lieferung',
+    viewOrder: 'Details zu Bestellung #{number} anzeigen',
+    viewOrderDetails: 'Bestelldetails anzeigen',
     orderId: 'Bestellnummer',
     customer: 'Kunde',
     total: 'Gesamt',
