@@ -391,9 +391,11 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
               </TableBody>
             </Table>
           </div>
-          <div aria-live='polite' className='flex flex-wrap items-center justify-between gap-2 px-1 pt-4 text-xs text-muted-foreground'>
-            <span>{t('showing', { count: filtered.length, total: orders.length })}</span>
-          </div>
+          {orders.length > 0 && hasFilters && (
+            <div aria-live='polite' className='flex flex-wrap items-center justify-between gap-2 px-1 pt-4 text-xs text-muted-foreground'>
+              <span>{t('showing', { count: filtered.length, total: orders.length })}</span>
+            </div>
+          )}
           <div ref={sentinel} className='flex min-h-16 items-center justify-center gap-2 py-4 text-sm text-muted-foreground' aria-live='polite' aria-busy={loading}>
             {loading ? (
               <>
