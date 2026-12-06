@@ -5,7 +5,7 @@ import OrdersTable from '@/src/components/orders/OrdersTable'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import PageHeading from '@/src/components/Shared/PageHeading'
 import { getCurrentLocale, getScopedI18n } from '@/src/i18n/server-localization'
-import { getOrdersPage } from '@/src/lib/orders/queries'
+import { getWoocommerceOrdersByPage } from '@/src/lib/orders/getWoocommerceOrders'
 export const dynamic = 'force-dynamic'
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ customer?: string | string[] }> }) {
@@ -16,7 +16,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const locale = await getCurrentLocale()
   let result
   try {
-    result = await getOrdersPage(1, customerId)
+    result = await getWoocommerceOrdersByPage(1)
   } catch {
     return (
       <>

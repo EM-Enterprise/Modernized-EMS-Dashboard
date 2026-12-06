@@ -85,7 +85,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
     setLoading(true)
     setLoadError(false)
     try {
-      const result = await loadOrdersAction(nextPage, customerId)
+      const result = await loadOrdersAction(nextPage)
       if (!mounted.current) return
       if (!result.success) {
         setLoadError(true)
