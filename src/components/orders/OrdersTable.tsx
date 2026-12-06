@@ -81,6 +81,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
   const sentinel = useRef<HTMLDivElement>(null)
   const pending = useRef(false)
   const mounted = useRef(false)
+  const hasFilters = search.trim() !== '' || customer !== 'all' || payment !== 'all' || method !== 'all' || view !== 'all'
 
   useEffect(() => {
     mounted.current = true
@@ -144,15 +145,23 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
   useEffect(() => {
     const target = sentinel.current
     if (!target || !hasMore || loadError || typeof IntersectionObserver === 'undefined') return
+
+    //? disable infinity-loading when filters are used; only load when load-more button is pressed by user
+    if (hasFilters) return
+
+    let active = true
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) void loadMore()
+        if (active && entries.some((entry) => entry.isIntersecting)) void loadMore()
       },
       { rootMargin: '200px' },
     )
     observer.observe(target)
-    return () => observer.disconnect()
-  }, [hasMore, loadError, loadMore, filtered.length, view])
+    return () => {
+      active = false
+      observer.disconnect()
+    }
+  }, [hasFilters, hasMore, loadError, loadMore, filtered.length])
 
   const columns: ColumnDef<OrderRow>[] = [
     {
@@ -261,7 +270,6 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
   const methods = [
     ...new Map(orders.filter((order) => order.paymentMethod).map((order) => [order.paymentMethod, { value: order.paymentMethod, label: order.paymentMethodTitle || order.paymentMethod }])).values(),
   ]
-  const hasFilters = search !== '' || customer !== 'all' || payment !== 'all' || method !== 'all' || view !== 'all'
   const reset = () => {
     setSearch('')
     setCustomer('all')
@@ -378,7 +386,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
                   <TableRow>
                     <TableCell colSpan={table.getVisibleLeafColumns().length} className='h-48 text-center'>
                       <Package aria-hidden='true' className='mx-auto mb-3 size-7 text-muted-foreground' />
-                      <p className='font-medium'>{orders.length ? t('noMatches') : t('empty')}</p>
+                      <p className='font-medium'>{orders.length ? (hasMore ? t('noMatchesLoaded', { count: orders.length }) : t('noMatches')) : t('empty')}</p>
                       <p className='mt-1 text-sm text-muted-foreground'>{orders.length ? (hasMore ? t('searchLoaded') : t('adjustFilters')) : t('emptyDescription')}</p>
                       {hasFilters && (
                         <Button variant='outline' size='sm' className='mt-4' onClick={reset}>
@@ -393,7 +401,8 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
           </div>
           {orders.length > 0 && hasFilters && (
             <div aria-live='polite' className='flex flex-wrap items-center justify-between gap-2 px-1 pt-4 text-xs text-muted-foreground'>
-              <span>{t('showing', { count: filtered.length, total: orders.length })}</span>
+              <span>{hasMore ? t('showing', { count: filtered.length, total: orders.length }) : t('showingAll', { count: filtered.length })}</span>
+              {hasMore && filtered.length > 0 && <span>{t('searchLoaded')}</span>}
             </div>
           )}
           <div ref={sentinel} className='flex min-h-16 items-center justify-center gap-2 py-4 text-sm text-muted-foreground' aria-live='polite' aria-busy={loading}>
@@ -411,7 +420,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
               </div>
             ) : hasMore ? (
               <Button variant='ghost' size='sm' onClick={() => void loadMore()}>
-                {t('loadMore')}
+                {hasFilters ? t('loadNextBatch') : t('loadMore')}
               </Button>
             ) : orders.length > 0 ? (
               t('allLoaded')

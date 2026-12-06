@@ -150,7 +150,7 @@ export default {
     adjustFilters: 'Versuche eine andere Suche oder setze die Filter zurück.',
     empty: 'Noch keine Bestellungen',
     emptyDescription: 'Neue Bestellungen erscheinen hier, sobald Kunden bestellen.',
-    showing: '{count} von {total} geladenen Bestellungen',
+    showing: 'Treffer: {count} · Geladene Bestellungen: {total}',
     completed: 'Abgeschlossen',
     processing: 'In Bearbeitung',
     onHold: 'Wartend',
@@ -160,7 +160,10 @@ export default {
     loadMoreError: 'Weitere Bestellungen konnten nicht geladen werden.',
     retry: 'Erneut versuchen',
     allLoaded: 'Alle Bestellungen geladen',
-    searchLoaded: 'Filter gelten für geladene Bestellungen. Scrolle nach unten, um weitere zu laden.',
+    searchLoaded: 'Filter gelten für geladene Bestellungen. Mit „Nächste 20 Bestellungen laden“ kannst du weitersuchen.',
+    showingAll: 'Treffer in allen Bestellungen: {count}',
+    noMatchesLoaded: 'Keine Treffer in {count} geladenen Bestellungen',
+    loadNextBatch: 'Nächste 20 Bestellungen laden',
     customerFilter: 'Bestellungen von {customer}'
   },
   OrderDetails: {
