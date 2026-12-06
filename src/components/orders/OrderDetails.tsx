@@ -1,5 +1,4 @@
 'use client'
-
 import { CalendarDays, Check, CircleDollarSign, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Truck, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -96,10 +95,10 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
         </div>
       </header>
 
-      <div className='grid gap-3 sm:grid-cols-3'>
+      <div className='grid gap-6 @lg/order-details:grid-cols-3'>
         {[
           { label: shared('total'), icon: ShoppingBag, content: <span className='text-lg font-semibold tabular-nums'>{money(order.total)}</span> },
-          { label: shared('payment'), icon: CreditCard, content: <OrderStatusBadge status={order.payment} /> },
+          { label: shared('payment'), icon: CircleDollarSign, content: <OrderStatusBadge status={order.payment} /> },
           { label: shared('fulfillment'), icon: Truck, content: <OrderStatusBadge status={order.fulfillment} dot /> },
         ].map(({ label, icon: Icon, content }) => (
           <Card key={label} className='gap-3 bg-background-z-1/30 py-4 shadow-none'>
