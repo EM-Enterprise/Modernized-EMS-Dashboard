@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { IconBrandPaypalFilled, IconBrandStripeFilled } from '@tabler/icons-react'
 import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type RowSelectionState, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Hash, Layers, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
@@ -18,6 +19,18 @@ import OrderStatusBadge, { orderStatusLabelKey } from './OrderStatusBadge'
 const views = ['all', 'unfulfilled', 'unpaid', 'open', 'closed', 'localDelivery'] as const
 type View = (typeof views)[number]
 const fulfilled = (order: OrderRow) => ['shipped', 'delivered', 'no-shipping-needed'].includes(order.fulfillment)
+
+function PaymentMethodIcon({ method, title }: { method: string; title: string }) {
+  const identifier = method.trim().toLowerCase()
+  const label = title.toLowerCase()
+  const iconProps = { 'aria-hidden': true, 'className': 'size-4 shrink-0 text-muted-foreground' } as const
+
+  // Card labels describe the payment method more precisely than the gateway ID.
+  if (/\b(?:kredit|debit|credit)(?:karte|card)?\b/.test(label)) return <CreditCard {...iconProps} />
+  if (/^(paypal|ppcp)([_-]|$)/.test(identifier) || /\bpaypal\b/.test(label)) return <IconBrandPaypalFilled {...iconProps} />
+  if (/^stripe([_-]|$)/.test(identifier) || /\bstripe\b/.test(label)) return <IconBrandStripeFilled {...iconProps} />
+  return <CreditCard {...iconProps} />
+}
 
 function Filter({
   label,
@@ -140,7 +153,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
       cell: ({ row }) =>
         row.original.paymentMethodTitle ? (
           <span className='inline-flex items-center gap-2'>
-            <CreditCard aria-hidden='true' className='size-4 text-muted-foreground' />
+            <PaymentMethodIcon method={row.original.paymentMethod} title={row.original.paymentMethodTitle} />
             {row.original.paymentMethodTitle}
           </span>
         ) : (
