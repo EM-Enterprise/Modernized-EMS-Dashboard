@@ -4,7 +4,7 @@ import { FilePlus2, FileText, type LucideIcon, RefreshCw, UserPlus } from 'lucid
 import { toast } from 'react-toastify'
 import { useScopedI18n } from '@/src/i18n/client-localization'
 import { OrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
-import { refreshOrderStatus, unavailableOrderStatus } from '@/src/lib/orders/(status)/refreshOrderStatusAction'
+import { refreshOrderStatus } from '@/src/lib/orders/(status)/refreshOrderStatusAction'
 import CreateCustomerDialog from './CreateCustomerDialog'
 import type { OrderDetailsData } from './order-details'
 
@@ -43,7 +43,7 @@ export function OrderActionsProvider({ order, orderStatus: initialOrderStatus, c
         const updatedOrderStatus = await refreshOrderStatus(order.id)
         setOrderStatus(updatedOrderStatus)
       } catch {
-        setOrderStatus(unavailableOrderStatus)
+        setOrderStatus({ billing: { state: 'unavailable' }, shipping: { state: 'unavailable' }, invoice: { state: 'unavailable' } })
         toast.error(t('registerRefreshFailed'))
       }
     })
