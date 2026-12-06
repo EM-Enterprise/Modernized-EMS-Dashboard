@@ -4,9 +4,8 @@ import { toOrderRow } from '@/src/components/orders/order-row'
 import OrdersTable from '@/src/components/orders/OrdersTable'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import PageHeading from '@/src/components/Shared/PageHeading'
-import getWoocommerceApi from '@/src/hooks/Shared/Woocommerce'
 import { getCurrentLocale, getScopedI18n } from '@/src/i18n/server-localization'
-import { getCustomerOrders } from '@/src/lib/orders/queries'
+import { getOrdersPage } from '@/src/lib/orders/queries'
 export const dynamic = 'force-dynamic'
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ customer?: string | string[] }> }) {
@@ -15,15 +14,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   if (customer !== undefined && (typeof customer !== 'string' || !/^\d+$/.test(customer) || !Number.isSafeInteger(Number(customer)) || Number(customer) <= 0)) notFound()
   const customerId = customer ? Number(customer) : undefined
   const locale = await getCurrentLocale()
-  let orders
+  let result
   try {
-    if (customerId) {
-      orders = (await getCustomerOrders(customerId)).orders
-    } else {
-      const { getOrders } = await getWoocommerceApi()
-      // WooCommerce defaults to descending order; the package exposes orderby but not order.
-      orders = await getOrders({ per_page: 20, page: 1, orderby: 'date', status: 'any' })
-    }
+    result = await getOrdersPage(1, customerId)
   } catch {
     return (
       <>
@@ -35,6 +28,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     )
   }
 
+  const { orders, hasMore } = result
   return (
     <>
       <PageHeading title={t('title')} description={customerId ? t('customerDescription', { id: customerId }) : t('description')} />
@@ -46,7 +40,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </Button>
         </div>
       )}
-      <OrdersTable key={customerId ?? 'all'} orders={orders.map(toOrderRow)} />
+      <OrdersTable key={customerId ?? 'all'} initialOrders={orders.map(toOrderRow)} initialHasMore={hasMore} customerId={customerId} />
     </>
   )
 }

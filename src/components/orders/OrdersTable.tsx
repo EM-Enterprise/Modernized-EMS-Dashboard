@@ -1,18 +1,18 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconBrandPaypalFilled, IconBrandStripeFilled } from '@tabler/icons-react'
-import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type RowSelectionState, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Hash, Layers, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
+import { type ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, type SortingState, useReactTable, type VisibilityState } from '@tanstack/react-table'
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, CircleDollarSign, CreditCard, Hash, Layers, LoaderCircle, Package, Search, SlidersHorizontal, Truck, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
-import { Checkbox } from '@/src/components/shadcn/checkbox'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/src/components/shadcn/dropdown-menu'
 import { Input } from '@/src/components/shadcn/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/shadcn/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/shadcn/tabs'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
+import { loadOrdersAction } from '@/src/lib/orders/loadOrdersAction'
 import type { OrderRow } from './order-row'
 import OrderStatusBadge, { orderStatusLabelKey } from './OrderStatusBadge'
 
@@ -63,7 +63,7 @@ function Filter({
   )
 }
 
-export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
+export default function OrdersTable({ initialOrders, initialHasMore, customerId }: { initialOrders: OrderRow[]; initialHasMore: boolean; customerId?: number }) {
   const t = useScopedI18n('Orders')
   const locale = useCurrentLocale()
   const [view, setView] = useState<View>('all')
@@ -73,7 +73,47 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
   const [method, setMethod] = useState('all')
   const [sorting, setSorting] = useState<SortingState>([{ id: 'date', desc: true }])
   const [visibility, setVisibility] = useState<VisibilityState>({})
-  const [selection, setSelection] = useState<RowSelectionState>({})
+  const [orders, setOrders] = useState(initialOrders)
+  const [hasMore, setHasMore] = useState(initialHasMore)
+  const [nextPage, setNextPage] = useState(2)
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const pending = useRef(false)
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  const loadMore = useCallback(async () => {
+    if (pending.current || !hasMore) return
+    pending.current = true
+    setLoading(true)
+    setLoadError(false)
+    try {
+      const result = await loadOrdersAction(nextPage, customerId)
+      if (!mounted.current) return
+      if (!result.success) {
+        setLoadError(true)
+        return
+      }
+      setOrders((previous) => {
+        const existing = new Set(previous.map((order) => order.id))
+        return [...previous, ...result.orders.filter((order) => !existing.has(order.id))]
+      })
+      setHasMore(result.hasMore)
+      setNextPage((page) => page + 1)
+    } catch {
+      if (mounted.current) setLoadError(true)
+    } finally {
+      pending.current = false
+      if (mounted.current) setLoading(false)
+    }
+  }, [hasMore, nextPage, customerId])
 
   const paymentLabel = (value: string) => {
     const key = orderStatusLabelKey(value)
@@ -101,20 +141,20 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
     })
   }, [orders, view, search, customer, payment, method, locale])
 
+  useEffect(() => {
+    const target = sentinel.current
+    if (!target || !hasMore || loadError || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadMore()
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [hasMore, loadError, loadMore, filtered.length, view])
+
   const columns: ColumnDef<OrderRow>[] = [
-    {
-      id: 'select',
-      enableHiding: false,
-      enableSorting: false,
-      header: ({ table }) => (
-        <Checkbox
-          aria-label={t('selectAll')}
-          checked={table.getIsAllRowsSelected() || (table.getIsSomeRowsSelected() && 'indeterminate')}
-          onCheckedChange={(checked) => table.toggleAllRowsSelected(!!checked)}
-        />
-      ),
-      cell: ({ row }) => <Checkbox aria-label={t('selectOrder', { number: row.original.number })} checked={row.getIsSelected()} onCheckedChange={(checked) => row.toggleSelected(!!checked)} />,
-    },
     {
       accessorKey: 'number',
       header: t('orderId'),
@@ -209,10 +249,10 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
   const table = useReactTable({
     data: filtered,
     columns,
-    state: { sorting, columnVisibility: visibility, rowSelection: selection },
+    state: { sorting, columnVisibility: visibility },
     onSortingChange: setSorting,
     onColumnVisibilityChange: setVisibility,
-    onRowSelectionChange: setSelection,
+    enableRowSelection: false,
     getRowId: (row) => String(row.id),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -323,7 +363,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
               <TableBody>
                 {table.getRowModel().rows.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
+                    <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id} className='px-3 py-2.5 text-sm text-muted-foreground'>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -336,7 +376,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
                     <TableCell colSpan={table.getVisibleLeafColumns().length} className='h-48 text-center'>
                       <Package aria-hidden='true' className='mx-auto mb-3 size-7 text-muted-foreground' />
                       <p className='font-medium'>{orders.length ? t('noMatches') : t('empty')}</p>
-                      <p className='mt-1 text-sm text-muted-foreground'>{orders.length ? t('adjustFilters') : t('emptyDescription')}</p>
+                      <p className='mt-1 text-sm text-muted-foreground'>{orders.length ? (hasMore ? t('searchLoaded') : t('adjustFilters')) : t('emptyDescription')}</p>
                       {hasFilters && (
                         <Button variant='outline' size='sm' className='mt-4' onClick={reset}>
                           {t('clearFilters')}
@@ -350,7 +390,27 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
           </div>
           <div aria-live='polite' className='flex flex-wrap items-center justify-between gap-2 px-1 pt-4 text-xs text-muted-foreground'>
             <span>{t('showing', { count: filtered.length, total: orders.length })}</span>
-            {table.getSelectedRowModel().rows.length > 0 && <span>{t('selected', { count: table.getSelectedRowModel().rows.length })}</span>}
+          </div>
+          <div ref={sentinel} className='flex min-h-16 items-center justify-center gap-2 py-4 text-sm text-muted-foreground' aria-live='polite' aria-busy={loading}>
+            {loading ? (
+              <>
+                <LoaderCircle aria-hidden='true' className='size-4 animate-spin' />
+                {t('loadingMore')}
+              </>
+            ) : loadError ? (
+              <div role='alert' className='flex flex-wrap items-center justify-center gap-3'>
+                <span>{t('loadMoreError')}</span>
+                <Button variant='outline' size='sm' onClick={() => void loadMore()}>
+                  {t('retry')}
+                </Button>
+              </div>
+            ) : hasMore ? (
+              <Button variant='ghost' size='sm' onClick={() => void loadMore()}>
+                {t('loadMore')}
+              </Button>
+            ) : orders.length > 0 ? (
+              t('allLoaded')
+            ) : null}
           </div>
         </TabsContent>
       </Tabs>
