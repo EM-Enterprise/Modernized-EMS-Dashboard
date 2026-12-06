@@ -1,5 +1,5 @@
 import 'server-only'
-import { type Order, validateOrders } from '@em-enterprise/woocommerce-utils/schemas/orders/Order'
+import { validateOrders } from '@em-enterprise/woocommerce-utils/schemas/orders/Order'
 import env from '@/src/lib/Shared/Env'
 import { formatDatetime } from '@/src/lib/Shared/formatDatetime'
 
@@ -35,18 +35,4 @@ export async function getOrdersPage(page = 1, customerId?: number) {
 export async function getCustomerOrders(customerId: number, options: { perPage?: number; before?: Date; exclude?: number } = {}) {
   if (!Number.isSafeInteger(customerId) || customerId <= 0) throw new Error('Invalid customer ID')
   return requestOrders({ ...options, customerId })
-}
-
-export async function getCustomerHistory(order: Order) {
-  if (!order.customer_id) return null
-  try {
-    const [all, previous] = await Promise.all([
-      getCustomerOrders(order.customer_id, { perPage: 1 }),
-      getCustomerOrders(order.customer_id, { perPage: 1, before: order.date_created, exclude: order.id }),
-    ])
-    return { total: all.total, previous: previous.orders[0] ?? null }
-  } catch {
-    // History is supplementary: an unavailable lookup must not hide the order itself.
-    return null
-  }
 }

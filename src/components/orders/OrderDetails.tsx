@@ -1,9 +1,6 @@
 'use client'
-
 import { CalendarDays, Check, CircleDollarSign, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Truck, UserRound } from 'lucide-react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadcn/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { GenericBreadcrumb } from '@/src/components/Shared/Breadcrumb/GenericBreadcrumb'
@@ -248,43 +245,6 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
                   </a>
                 )}
               </div>
-              {order.customerId > 0 && (
-                <div className='space-y-3 border-t pt-4'>
-                  <>
-                    {order.history ? (
-                      <>
-                        {order.history.total !== null && (
-                          <div className='space-y-1'>
-                            <div className='flex items-baseline justify-between gap-3'>
-                              <span className='text-sm text-muted-foreground'>{t('orderCount')}</span>
-                              <span className='text-lg font-semibold tabular-nums'>{order.history.total}</span>
-                            </div>
-                            <p className='text-xs text-muted-foreground'>{t('countIncludesCurrent')}</p>
-                          </div>
-                        )}
-                        {order.history.previous ? (
-                          <div className='space-y-1 text-sm'>
-                            <p className='text-muted-foreground'>{t('previousOrder')}</p>
-                            <Link className='font-medium underline underline-offset-4' href={`${base}/${order.history.previous.id}`}>
-                              #{order.history.previous.number}
-                            </Link>
-                            <time className='block text-xs text-muted-foreground' dateTime={order.history.previous.date}>
-                              {order.history.previous.dateLabel}
-                            </time>
-                          </div>
-                        ) : (
-                          <p className='text-sm text-muted-foreground'>{t('noPreviousOrder')}</p>
-                        )}
-                      </>
-                    ) : (
-                      <p className='text-sm text-muted-foreground'>{t('historyUnavailable')}</p>
-                    )}
-                    <Button asChild variant='outline' size='sm' className='w-full'>
-                      <Link href={`${base}?customer=${order.customerId}`}>{t('viewCustomerOrders')}</Link>
-                    </Button>
-                  </>
-                </div>
-              )}
 
               <div className='space-y-3 border-t pt-4'>
                 <OrderActionButton action={actions.createCustomer} fullWidth />
