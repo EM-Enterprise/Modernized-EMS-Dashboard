@@ -288,6 +288,27 @@ export default {
       alreadyRegistered: 'Already registered in HelloCash'
     },
     refreshing: 'Refreshing…',
-    registerRefreshFailed: 'HelloCash status could not be refreshed.'
+    registerRefreshFailed: 'HelloCash status could not be refreshed.',
+    invoiceDialog: {
+      title: 'Park invoice',
+      description: 'Review the product links to helloCash. Prices, discounts, shipping and fees are taken from the order. Manual links apply to this invoice.',
+      loading: 'Loading helloCash products…',
+      mapped: 'Linked',
+      unmapped: 'Not linked',
+      selectProduct: 'helloCash product for {name}',
+      noLink: 'No product linked',
+      confirmUnmapped: 'Include {count} unlinked products as invoice positions without a helloCash article link.',
+      empty: 'This order has no products to park.',
+      loadFailed: 'Products could not be loaded. Please try again.',
+      invalid: 'The order or product selection is no longer valid, or its totals cannot be represented. Reopen the dialog to review the current order.',
+      duplicate: 'A parked invoice already exists for this order. Refresh the order status.',
+      lookupFailed: 'Existing parked invoices could not be checked. Please try again.',
+      failed: 'Invoice creation could not be confirmed. Check helloCash and refresh the order status before trying again to avoid a duplicate.',
+      success: 'Invoice parked in helloCash.',
+      cancel: 'Cancel',
+      retry: 'Retry',
+      submit: 'Park invoice',
+      submitting: 'Parking invoice…'
+    }
   }
 } as const
