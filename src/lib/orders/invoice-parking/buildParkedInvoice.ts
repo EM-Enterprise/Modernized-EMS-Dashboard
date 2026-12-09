@@ -1,9 +1,9 @@
 import type { Order } from '@em-enterprise/woocommerce-utils/schemas/orders/Order'
-import type { InvoiceMapping, ParkedInvoiceInput } from './schema'
+import type { OrderItem_Hellocash_Mapping, ParkInvoiceInput } from './schema'
 
 type BuildParkedInvoiceInput = {
   order: Required<Pick<Order, 'id' | 'number' | 'items' | 'shipping_lines' | 'fee_lines' | 'refunds' | 'total'>> & Partial<Order>
-  mappings: readonly InvoiceMapping[]
+  mappings: readonly OrderItem_Hellocash_Mapping[]
   allowUnmapped: boolean
   taxRates: ReadonlyMap<number, number>
 }
@@ -13,7 +13,7 @@ function buildInvoiceItem(
   allowUnmapped: BuildParkedInvoiceInput['allowUnmapped'],
   taxRates: BuildParkedInvoiceInput['taxRates'],
   hellocash_article_id?: number,
-): ParkedInvoiceInput['items'][number] {
+): ParkInvoiceInput['items'][number] {
   if (!hellocash_article_id && !allowUnmapped) throw new Error('Creating invoice-item failed, hellocash-article-id missing.')
 
   return {
@@ -23,7 +23,7 @@ function buildInvoiceItem(
   }
 }
 
-export function buildParkedInvoice({ order, mappings, allowUnmapped, taxRates }: BuildParkedInvoiceInput): ParkedInvoiceInput {
+export function buildParkedInvoice({ order, mappings, allowUnmapped, taxRates }: BuildParkedInvoiceInput): ParkInvoiceInput {
   const invoiceItems = order.items.map((i) => buildInvoiceItem(i, allowUnmapped, taxRates, mappings.find((m) => m.woocommerce_product_id === i.id)?.hellocash_article_id))
 
   const extraItems = [
