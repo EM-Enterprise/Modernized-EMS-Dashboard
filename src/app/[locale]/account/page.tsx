@@ -1,15 +1,10 @@
 import { headers } from 'next/headers'
 import { redirect, RedirectType } from 'next/navigation'
 import { UserAvatar } from '@/src/components/root/Navigation/elements/SidebarUserBanner'
-import { GithubSocialButton } from '@/src/components/Shared/Authentication/GithubSocialButton'
-import { GoogleSocialButton } from '@/src/components/Shared/Authentication/GoogleSocialButton'
 import Card from '@/src/components/Shared/Card'
-import Line from '@/src/components/Shared/Line'
 import PageHeading from '@/src/components/Shared/PageHeading'
 import { getScopedI18n } from '@/src/i18n/server-localization'
-import { deleteUser } from '@/src/lib/auth/deleteUser'
-import { auth, BetterAuthUser, getServerSession } from '@/src/lib/auth/server'
-import env from '@/src/lib/Shared/Env'
+import { auth, getServerSession } from '@/src/lib/auth/server'
 import { cn } from '@/src/lib/Shared/utils'
 
 export default async function AccountPage() {
@@ -19,8 +14,6 @@ export default async function AccountPage() {
     redirect('/account/login', RedirectType.replace)
   }
 
-  const { isAnonymous } = user
-  const linkingPossible = env.AUTH_GITHUB_ENABLED || env.AUTH_GOOGLE_ENABLED || env.NEXT_PUBLIC_MODE === 'test'
   const t = await getScopedI18n('AccountPage')
 
   return (
@@ -33,11 +26,10 @@ export default async function AccountPage() {
             <UserAvatar user={user} className='m-0 size-16 self-center' />
             <div className='flex flex-col items-center gap-2'>
               <span className='font-semibold capitalize'>{user.name}</span>
-              <span className={cn('text-sm tracking-wide text-neutral-500 dark:text-neutral-400', isAnonymous && 'hidden')}>{user.email}</span>
+
+              <span className={cn('text-sm tracking-wide text-neutral-500 dark:text-neutral-400')}>{user.email}</span>
             </div>
           </div>
-
-          <LinkAccountSection user={user} disabled={!linkingPossible} />
 
           <button
             type='submit'
@@ -48,30 +40,10 @@ export default async function AccountPage() {
               'hover:ring-ring-hover dark:hover:ring-ring-hover',
             )}>
             {t('signout_button_label')}
-            {isAnonymous && <span className='ml-2 text-sm text-neutral-500 dark:text-neutral-400'>({t('signout_delete_notice')})</span>}
           </button>
         </Card>
       </div>
     </>
-  )
-}
-
-async function LinkAccountSection({ user: { isAnonymous }, disabled }: { user: BetterAuthUser; disabled?: boolean }) {
-  if (!isAnonymous || disabled) return null
-  const t = await getScopedI18n('AccountPage.LinkAccountSection')
-
-  return (
-    <div className='mx-2 flex flex-col gap-6'>
-      <Line className='text-neutral-400 dark:text-neutral-500' dashSize={4} dashed dashSpacing={6} />
-      <div className='flex flex-col gap-2'>
-        <h2 className='text-lg font-semibold text-neutral-600 dark:text-neutral-300'>{t('title')}</h2>
-        <span className='text-sm text-neutral-500 dark:text-neutral-400'>{t('description')}</span>
-      </div>
-      <div className='mx-auto flex w-full max-w-64 flex-wrap items-center justify-center gap-5 text-neutral-700/90 dark:text-neutral-200/90'>
-        <GoogleSocialButton callbackURL={`${env.NEXT_PUBLIC_BASE_URL}/account`} />
-        <GithubSocialButton callbackURL={`${env.NEXT_PUBLIC_BASE_URL}/account`} />
-      </div>
-    </div>
   )
 }
 
@@ -81,10 +53,6 @@ async function signout() {
   const { user } = await getServerSession()
 
   await auth.api.signOut({ headers: await headers() })
-
-  if (user?.isAnonymous) {
-    await deleteUser({ userId: user.id, abortOnExaminationResults: true })
-  }
 
   redirect('/account/login', RedirectType.replace)
 }

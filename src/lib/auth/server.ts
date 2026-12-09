@@ -1,12 +1,7 @@
 import { betterAuth } from 'better-auth'
-import { nextCookies } from 'better-auth/next-js'
-import { anonymous } from 'better-auth/plugins'
 import { isEmpty } from 'lodash'
 import { headers } from 'next/headers'
 import env from '@/lib/Shared/Env'
-import _logger from '@/src/lib/log/Logger'
-
-const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
 type SocialProviders = NonNullable<Parameters<typeof betterAuth>[0]['socialProviders']>
 type ProviderConfig<K extends keyof SocialProviders> = Partial<Pick<SocialProviders, K>>
@@ -58,14 +53,7 @@ export const auth = betterAuth({
     ...initProvider('github', { clientId: env.AUTH_GITHUB_ID, clientSecret: env.AUTH_GITHUB_SECRET }),
     ...initProvider('google', { clientId: env.AUTH_GOOGLE_ID, clientSecret: env.AUTH_GOOGLE_SECRET }),
   },
-  plugins: [
-    anonymous({
-      onLinkAccount: async ({ anonymousUser, newUser }) => {
-        logger.info(`[Better-Auth]: Anonymous user '${anonymousUser.user.email}' was linked to: '${newUser.user.email}'!`)
-      },
-    }),
-    nextCookies(),
-  ],
+  plugins: [],
 })
 export type BetterAuthUser = NonNullable<Awaited<ReturnType<typeof auth.api.getSession<boolean>>>>['user']
 
