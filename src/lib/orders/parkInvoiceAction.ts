@@ -38,10 +38,11 @@ export async function parkInvoiceAction(
   input: z.input<typeof ParkInvoiceMappingsSchema> | unknown,
 ): Promise<{ success: true } | { success: false; error: 'invalid' | 'duplicate' | 'lookupFailed' | 'failed'; uncertain?: boolean }> {
   await authorize()
+  const { parkInvoice } = getHellocashAPI()
   const parsedInvoiceMappings = ParkInvoiceMappingsSchema.safeParse(input)
 
   if (!parsedInvoiceMappings.success) {
-    logger.info('Failed to parse parked-invoice-props...', parsedInvoiceMappings.error)
+    logger.error('Failed to parse woocommerce <-> hellocash article mappings', parsedInvoiceMappings.error)
     return { success: false, error: 'invalid' }
   }
 
@@ -56,14 +57,16 @@ export async function parkInvoiceAction(
     const taxRates = await getOrderTaxRates(order)
 
     invoice = buildParkedInvoice({ order, mappings, allowUnmapped, taxRates })
-  } catch {
+  } catch (e) {
+    _logger.error('Failed to build park-invoice', e)
     return { success: false, error: 'invalid' }
   }
 
   try {
-    await getHellocashAPI().parkInvoice(invoice)
+    await parkInvoice(invoice)
     return { success: true }
-  } catch {
+  } catch (e) {
+    _logger.error('Failed to park invoice', e)
     return { success: false, error: 'failed', uncertain: true }
   }
 }
