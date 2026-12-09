@@ -1,8 +1,8 @@
 'use server'
-
 import { ArticleResource } from '@em-enterprise/hellocash-api/schemas'
 import { useWoocommerce as getWoocommerceClient } from '@em-enterprise/woocommerce-utils/internal/api/useWoocommerce'
 import type { Order } from '@em-enterprise/woocommerce-utils/schemas/orders/Order'
+import { unstable_cache } from 'next/cache'
 import z from 'zod'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
 import getWoocommerceApi from '@/src/hooks/Shared/Woocommerce'
@@ -15,7 +15,9 @@ const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').rever
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-const getAllArticles = async (): Promise<ArticleResource[]> => {
+const ARTICLE_CACHE_REVALIDATE_SECONDS = 24 * 60 * 60
+
+async function fetchAllArticles(): Promise<ArticleResource[]> {
   const { getArticles } = getHellocashAPI()
   const articles: ArticleResource[] = []
   const limit = 100
@@ -34,7 +36,9 @@ const getAllArticles = async (): Promise<ArticleResource[]> => {
     articles.push(...data)
 
     hasMore = pagination.has_more
-    offset = pagination.offset + pagination.limit
+    const next = pagination.offset + pagination.limit
+    if (hasMore && (!data.length || next <= offset)) throw new Error('Invalid article pagination')
+    offset = next
 
     if (hasMore) {
       await sleep(delay)
@@ -43,6 +47,11 @@ const getAllArticles = async (): Promise<ArticleResource[]> => {
 
   return articles
 }
+
+// Share the catalog across orders and actions. Refresh on demand daily.
+const getAllArticles = unstable_cache(fetchAllArticles, ['hellocash-articles'], {
+  revalidate: ARTICLE_CACHE_REVALIDATE_SECONDS,
+})
 
 const inputSchema = z.object({
   orderId: z.number().int().positive(),
@@ -58,17 +67,8 @@ type InvoiceProduct = Pick<ArticleResource, 'id' | 'name' | 'code'>
 type InvoiceMapping = { itemId: number; articleId: number | null }
 
 async function getProducts(): Promise<InvoiceProduct[]> {
-  const api = getHellocashAPI()
-  const products: InvoiceProduct[] = []
-  let offset = 0
-  for (;;) {
-    const { data, pagination } = await api.getArticles({ limit: 100, offset, status: 'active' })
-    products.push(...data.map(({ id, name, code }) => ({ id, name, code })))
-    if (!pagination.has_more) return products
-    const next = pagination.offset + pagination.limit
-    if (!data.length || next <= offset) throw new Error('Invalid article pagination')
-    offset = next
-  }
+  const articles = await getAllArticles()
+  return articles.filter((article) => article.status === 'active').map(({ id, name, code }) => ({ id, name, code }))
 }
 
 async function getOrder(orderId: number) {
@@ -98,7 +98,7 @@ export async function loadInvoiceMappings(orderId: number) {
   await authorize()
   if (!Number.isSafeInteger(orderId) || orderId <= 0) throw new Error('Invalid order ID')
 
-  const [order, articles] = await Promise.all([await getOrder(orderId), getAllArticles()])
+  const [order, articles] = await Promise.all([getOrder(orderId), getAllArticles()])
 
   const result = {
     orderItems: order.items,
