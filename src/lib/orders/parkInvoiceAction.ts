@@ -99,20 +99,18 @@ export async function loadInvoiceMappings(orderId: number) {
   if (!Number.isSafeInteger(orderId) || orderId <= 0) throw new Error('Invalid order ID')
 
   const [order, articles] = await Promise.all([getOrder(orderId), getAllArticles()])
+  const hellocash_mappings = await Promise.all(order.items.map(resolveHelloCashArticleId).filter(Boolean))
 
   const result = {
     orderItems: order.items,
     articles,
     mappings: order.items
-      .map((item) => {
-        const hellocash_article_id = item.meta_data.find((meta) => meta.key === '_hellocash_matching_article_id')?.value
-        if (!hellocash_article_id) return undefined
-        return { woocmmerce_product_id: item.id, hellocash_article_id }
+      .map((item, i) => {
+        if (hellocash_mappings[i] === undefined) return undefined
+        return { woocmmerce_product_id: item.id, hellocash_article_id: hellocash_mappings[i] }
       })
       .filter(Boolean),
   }
-
-  logger.info(result.mappings)
 
   return result
 }
@@ -176,4 +174,30 @@ function position(name: string, quantity: number, net: number, tax: number, tax_
   if (quantity <= 0 || net < 0 || tax < 0 || ![quantity, net, tax, tax_rate].every(Number.isFinite)) throw new Error('Unsupported order position')
   if (Math.abs(Math.round(net * tax_rate) / 100 - tax) > 0.011) throw new Error('Order tax does not match its rate')
   return { name, quantity, price: (net + tax) / quantity, tax_rate }
+}
+
+type OrderItem = {
+  id: number
+  product_id: number
+  variation_id: number
+  quantity: number
+}
+
+type MetaData = {
+  id: number
+  key: string
+  value: unknown
+}
+
+async function resolveHelloCashArticleId(item: OrderItem): Promise<number | undefined> {
+  const { get } = getWoocommerceClient()
+  const endpoint = item.variation_id > 0 ? `products/${item.product_id}/variations/${item.variation_id}` : `products/${item.product_id}`
+
+  const response = await get<{ id: number; meta_data: MetaData[] }>(endpoint, {
+    _fields: 'id,meta_data',
+  })
+
+  const mapping = response.meta_data.find((meta) => meta.key === '_hellocash_matching_article_id')
+
+  return mapping?.value == null ? undefined : parseInt(String(mapping.value))
 }
