@@ -57,7 +57,10 @@ export function getExtendedCustomerSchema(t: Translator) {
       phone_number: textField('phone_number'),
       country_code: z.enum(customerCountries, { error: t('schemas.Customer.country') }),
     })
-    .refine((value) => !!(value.last_name || value.company_name), { path: ['last_name'], message: t('schemas.Customer.nameOrCompany') })
+    .refine((value: Pick<z.infer<typeof CreateCustomerSchema>, 'last_name' | 'company_name'>) => !!(value.last_name || value.company_name), {
+      path: ['last_name'],
+      message: t('schemas.Customer.nameOrCompany'),
+    })
 }
 
 export type CustomerDraft = Record<keyof typeof customerFieldLimits | 'country_code', string> & { salutation?: 'Herr' | 'Frau' }
@@ -98,7 +101,7 @@ export function splitCustomerAddress(addressLine: string, countryCode: string): 
   return { street: street.trim(), house_number }
 }
 
-export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' | 'shipping'): CustomerDraft {
+export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' | 'shipping'): z.infer<ReturnType<typeof getExtendedCustomerSchema>> {
   const address = order.customerAddresses[source]
   const salutation = address.title_formatted?.trim().toLowerCase()
   const { street, house_number } = splitCustomerAddress(address.address_1 ?? '', address.country ?? '')
@@ -113,7 +116,7 @@ export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' |
     postal_code: address.postcode ?? '',
     city: address.city ?? '',
     state: address.state ?? '',
-    country_code: (address.country ?? '').toLowerCase(),
+    country_code: customerCountries.find((c) => c.toLowerCase() === address.country.toLowerCase())!,
     email: order.email ?? '',
     phone_number: order.phone ?? '',
   }
