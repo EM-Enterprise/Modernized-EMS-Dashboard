@@ -16,6 +16,7 @@ const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').rever
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 const ARTICLE_CACHE_REVALIDATE_SECONDS = 24 * 60 * 60
+const PRODUCT_METADATA_CACHE_REVALIDATE_SECONDS = 6 * 60 * 60
 
 async function fetchAllArticles(): Promise<ArticleResource[]> {
   const { getArticles } = getHellocashAPI()
@@ -189,15 +190,23 @@ type MetaData = {
   value: unknown
 }
 
+// Caching the retrieved meta-data entries for each product to prevent duplicate requests when handling multiple orders with overlapping products
+const getProductMetaData = unstable_cache(
+  async (productId: number, variationId: number): Promise<MetaData[]> => {
+    const { get } = getWoocommerceClient()
+    const endpoint = variationId > 0 ? `products/${productId}/variations/${variationId}` : `products/${productId}`
+    const response = await get<{ id: number; meta_data: MetaData[] }>(endpoint, {
+      _fields: 'id,meta_data',
+    })
+    return response.meta_data
+  },
+  ['woocommerce-product-metadata'],
+  { revalidate: PRODUCT_METADATA_CACHE_REVALIDATE_SECONDS },
+)
+
 async function resolveHelloCashArticleId(item: OrderItem): Promise<number | undefined> {
-  const { get } = getWoocommerceClient()
-  const endpoint = item.variation_id > 0 ? `products/${item.product_id}/variations/${item.variation_id}` : `products/${item.product_id}`
-
-  const response = await get<{ id: number; meta_data: MetaData[] }>(endpoint, {
-    _fields: 'id,meta_data',
-  })
-
-  const mapping = response.meta_data.find((meta) => meta.key === '_hellocash_matching_article_id')
+  const metaData = await getProductMetaData(item.product_id, item.variation_id)
+  const mapping = metaData.find((meta) => meta.key === '_hellocash_matching_article_id')
 
   return mapping?.value == null ? undefined : parseInt(String(mapping.value))
 }
