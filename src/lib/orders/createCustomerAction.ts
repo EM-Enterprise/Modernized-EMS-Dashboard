@@ -3,6 +3,7 @@ import z from 'zod'
 import type { RHFServerState } from '@/src/hooks/Shared/form/react-hook-form/type'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
 import { getI18n, getScopedI18n } from '@/src/i18n/server-localization'
+import requireAuthentication from '@/src/lib/auth/requireAuthentication'
 import _logger from '@/src/lib/log/Logger'
 import { lookupCustomer } from '@/src/lib/orders/(status)/customer/lookupCustomer'
 import env from '@/src/lib/Shared/Env'
@@ -13,9 +14,12 @@ const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').rever
 type CustomerValues = z.output<ReturnType<typeof getExtendedCustomerSchema>>
 export type CreateCustomerState = RHFServerState<CustomerValues> & ({ success: false } | { success: true; customerId: number })
 
+async function authorize() {
+  if (env.NEXT_PUBLIC_MODE !== 'development') await requireAuthentication()
+}
+
 export async function createCustomerAction(_: CreateCustomerState, input: unknown): Promise<CreateCustomerState> {
-  if (env.NEXT_PUBLIC_MODE !== 'development') throw new Error('Re-enable: Authentication requirement before creating an customer.')
-  // await requireAuthentication()
+  authorize()
   const translator = await getI18n()
   const t = await getScopedI18n('OrderActions.customerDialog')
   const { createCustomer } = getHellocashAPI()
