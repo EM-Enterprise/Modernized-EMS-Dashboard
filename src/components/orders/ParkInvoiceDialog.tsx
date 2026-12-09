@@ -39,8 +39,8 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
     }
   }, [orderId, attempt])
 
-  const unmapped = data?.mappings.length ?? 0
-  const canSubmit = !!data?.orderItems.length && !loading && !submitting && !uncertain && (unmapped === 0 || allowUnmapped)
+  const unmappedProducts = data ? data.orderItems.length - data.mappings.length : 0
+  const canSubmit = !!data?.orderItems.length && !loading && !submitting && !uncertain && (unmappedProducts === 0 || allowUnmapped)
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -121,7 +121,7 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
             </ul>
           )}
           {data && !data.orderItems.length && <p>{t('empty')}</p>}
-          {unmapped > 0 && (
+          {unmappedProducts > 0 && (
             <label className='flex items-start gap-2 text-sm'>
               <input
                 type='checkbox'
@@ -133,7 +133,7 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
                 }}
                 className='mt-1'
               />
-              {t('confirmUnmapped', { count: unmapped })}
+              {t('confirmUnmapped', { count: unmappedProducts })}
             </label>
           )}
           {error && (
