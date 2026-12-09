@@ -26,7 +26,7 @@ export async function createCustomerAction(_: CreateCustomerState, input: unknow
   const parsed = getExtendedCustomerSchema(translator).safeParse(input)
 
   if (!parsed.success) {
-    logger.error('Failed to create customer', parsed.error)
+    logger.error('Failed to parse customer', parsed.error)
     return { success: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, rootError: t('invalid') }
   }
 
@@ -50,11 +50,10 @@ export async function createCustomerAction(_: CreateCustomerState, input: unknow
 
   try {
     logger.verbose('Creating customer...')
-    const customer = await createCustomer(parsed.data)
+    const customer = await createCustomer({ ...parsed.data, comment: 'Created customer using EMS-Dashboard' })
     return { success: true, customerId: customer.id }
-  } catch {
-    // Do not log customer details or provider errors that may include the request body.
-    logger.error('Failed to create customer', parsed.error)
+  } catch (e) {
+    logger.error('Failed to create customer', e)
     return { success: false, rootError: t('failed') }
   }
 }
