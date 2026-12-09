@@ -82,23 +82,25 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
           {data && (
             <ul className='space-y-3'>
               {data.orderItems.map((item) => {
-                const articleId = data.mappings.find((mapping) => mapping?.woocmmerce_product_id === item.id)?.hellocash_article_id ?? null
+                const hellocashArticleId = data.mappings.find((mapping) => mapping?.woocommerce_product_id === item.id)?.hellocash_article_id
                 return (
                   <li key={item.id} className='space-y-2 rounded-md border p-3'>
                     <div className='flex flex-wrap items-center justify-between gap-2'>
                       <span className='text-sm font-medium'>
                         {item.quantity} × {item.name}
                       </span>
-                      <Badge variant={articleId === null ? 'destructive' : 'secondary'}>{t(articleId === null ? 'unmapped' : 'mapped')}</Badge>
+                      <Badge variant={!hellocashArticleId ? 'destructive' : 'secondary'}>{t(!hellocashArticleId ? 'unmapped' : 'mapped')}</Badge>
                     </div>
                     {item.sku && <p className='text-xs text-muted-foreground'>SKU: {item.sku}</p>}
                     <Select
-                      value={articleId === null ? 'none' : String(articleId)}
+                      value={!hellocashArticleId ? 'none' : String(hellocashArticleId)}
                       disabled={submitting || uncertain}
                       onValueChange={(value) => {
                         setData({
                           ...data,
-                          mappings: data.mappings.map((mapping) => (mapping?.woocmmerce_product_id === item.id ? { ...mapping, articleId: value === 'none' ? null : Number(value) } : mapping)),
+                          mappings: data.mappings.map((mapping) =>
+                            mapping?.woocommerce_product_id === item.id ? { ...mapping, hellocash_article_id: value === 'none' ? undefined : Number(value) } : mapping,
+                          ),
                         })
                         setAllowUnmapped(false)
                         setError('')

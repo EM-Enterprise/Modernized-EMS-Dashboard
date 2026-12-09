@@ -3,7 +3,7 @@ import z from 'zod'
 
 export const parkInvoiceSchema = z.object({
   orderId: z.number().int().positive(),
-  mappings: z.array(z.object({ itemId: z.number().int().positive(), articleId: z.number().int().positive().nullable() })).max(100),
+  mappings: z.array(z.object({ woocommerce_product_id: z.number().int().positive(), hellocash_article_id: z.number().int().positive().optional() })).max(100),
   allowUnmapped: z.boolean(),
 })
 

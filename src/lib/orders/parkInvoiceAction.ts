@@ -1,13 +1,17 @@
 'use server'
 
+import z from 'zod'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
 import requireAuthentication from '@/src/lib/auth/requireAuthentication'
+import _logger from '@/src/lib/log/Logger'
 import { lookupParkedInvoice } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
 import env from '@/src/lib/Shared/Env'
 import { getHellocashArticles } from './invoice-parking/articles'
 import { buildParkedInvoice } from './invoice-parking/buildParkedInvoice'
 import { type ParkedInvoiceInput, parkInvoiceSchema } from './invoice-parking/schema'
 import { getOrder, getOrderTaxRates, resolveHelloCashArticleId } from './invoice-parking/woocommerce'
+
+ const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
 async function authorize() {
   if (env.NEXT_PUBLIC_MODE !== 'development') await requireAuthentication()
@@ -23,27 +27,35 @@ export async function loadInvoiceMappings(orderId: number) {
   return {
     orderItems: order.items,
     articles,
-    mappings: order.items.flatMap((item, index) => {
-      const articleId = articleIds[index]
-      return articleId === undefined ? [] : [{ woocmmerce_product_id: item.id, hellocash_article_id: articleId }]
+    mappings: order.items.flatMap((item, index): z.infer<typeof parkInvoiceSchema>['mappings'] => {
+      const hellocash_article_id = articleIds[index]
+      return hellocash_article_id === undefined ? [] : [{ woocommerce_product_id: item.id, hellocash_article_id }]
     }),
   }
 }
 
-export async function parkInvoiceAction(input: unknown): Promise<{ success: true } | { success: false; error: 'invalid' | 'duplicate' | 'lookupFailed' | 'failed'; uncertain?: boolean }> {
+export async function parkInvoiceAction(
+  input: z.input<typeof parkInvoiceSchema> | unknown,
+): Promise<{ success: true } | { success: false; error: 'invalid' | 'duplicate' | 'lookupFailed' | 'failed'; uncertain?: boolean }> {
   await authorize()
   const parsed = parkInvoiceSchema.safeParse(input)
 
-  if (!parsed.success) return { success: false, error: 'invalid' }
+  if (!parsed.success) {
+    logger.info('Failed to parse parked-invoice-props...', parsed.error)
+    return { success: false, error: 'invalid' }
+  }
 
   const { orderId, mappings, allowUnmapped } = parsed.data
   let invoice: ParkedInvoiceInput
 
   try {
-    const [order, products, existing] = await Promise.all([getOrder(orderId), getHellocashArticles(), lookupParkedInvoice(orderId)])
+    const [order, existing] = await Promise.all([getOrder(orderId), lookupParkedInvoice(orderId)])
     if (existing.state === 'found') return { success: false, error: 'duplicate' }
     if (existing.state !== 'missing') return { success: false, error: 'lookupFailed' }
-    invoice = buildParkedInvoice({ order, mappings, products, allowUnmapped, taxRates: await getOrderTaxRates(order) })
+
+    const taxRates = await getOrderTaxRates(order)
+
+    invoice = buildParkedInvoice({ order, mappings, allowUnmapped, taxRates })
   } catch {
     return { success: false, error: 'invalid' }
   }

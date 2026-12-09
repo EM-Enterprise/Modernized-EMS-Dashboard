@@ -1,31 +1,37 @@
-import { ArticleResource } from '@em-enterprise/hellocash-api/schemas'
 import type { Order } from '@em-enterprise/woocommerce-utils/schemas/orders/Order'
 import type { InvoiceMapping, ParkedInvoiceInput } from './schema'
 
 type BuildParkedInvoiceInput = {
   order: Required<Pick<Order, 'id' | 'number' | 'items' | 'shipping_lines' | 'fee_lines' | 'refunds' | 'total'>> & Partial<Order>
   mappings: readonly InvoiceMapping[]
-  products: readonly ArticleResource[]
   allowUnmapped: boolean
   taxRates: ReadonlyMap<number, number>
 }
 
-export function buildParkedInvoice({ order, mappings, products, allowUnmapped, taxRates }: BuildParkedInvoiceInput): ParkedInvoiceInput {
-  if (mappings.length !== order.items.length || new Set(mappings.map((mapping) => mapping.itemId)).size !== mappings.length) throw new Error('Invalid mappings')
+function buildInvoiceItem(
+  item: Order['items'][number],
+  allowUnmapped: BuildParkedInvoiceInput['allowUnmapped'],
+  taxRates: BuildParkedInvoiceInput['taxRates'],
+  hellocash_article_id?: number,
+): ParkedInvoiceInput['items'][number] {
+  if (!hellocash_article_id && !allowUnmapped) throw new Error('Creating invoice-item failed, hellocash-article-id missing.')
 
-  const items = order.items.map((item) => {
-    const mapping = mappings.find((mapping) => mapping.itemId === item.id)
-    if (!mapping || (mapping.articleId === null && !allowUnmapped)) throw new Error('Missing mapping')
-    if (mapping.articleId !== null && !products.some((product) => product.id === mapping.articleId)) throw new Error('Unavailable article')
-    return { ...buildPosition(item.name, item.quantity, item.total, item.total_tax, getTaxRate(item.taxes, taxRates)), article_id: mapping.articleId, type: 'article' as const }
-  })
+  return {
+    ...buildPosition(item.name, item.quantity, item.total, item.total_tax, getTaxRate(item.taxes, taxRates)),
+    article_id: hellocash_article_id,
+    type: 'article' as const,
+  }
+}
+
+export function buildParkedInvoice({ order, mappings, allowUnmapped, taxRates }: BuildParkedInvoiceInput): ParkedInvoiceInput {
+  const invoiceItems = order.items.map((i) => buildInvoiceItem(i, allowUnmapped, taxRates, mappings.find((m) => m.woocommerce_product_id === i.id)?.hellocash_article_id))
 
   const extraItems = [
     ...order.shipping_lines.map((line) => buildPosition(line.method_title, 1, line.total, line.total_tax, getTaxRate(line.taxes, taxRates))),
     ...order.fee_lines.map((line) => buildPosition(line.name, 1, Number(line.total), Number(line.total_tax), getTaxRate(line.taxes, taxRates))),
   ]
 
-  const positions = [...items, ...extraItems]
+  const positions = [...invoiceItems, ...extraItems]
 
   // Refunded orders need a dedicated credit workflow; never silently park the original total.
   if (order.refunds.length || Math.abs(positions.reduce((sum, item) => sum + item.price * item.quantity, 0) - order.total) > 0.02) throw new Error('Unsupported order totals')
