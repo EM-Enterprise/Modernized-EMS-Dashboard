@@ -7,6 +7,7 @@ import { OrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
 import { refreshOrderStatus } from '@/src/lib/orders/(status)/refreshOrderStatusAction'
 import CreateCustomerDialog from './CreateCustomerDialog'
 import type { OrderDetailsData } from './order-details'
+import ParkInvoiceDialog from './ParkInvoiceDialog'
 
 export type OrderAction = {
   label: string
@@ -18,7 +19,7 @@ export type OrderAction = {
 export type OrderActions = Record<'draftInvoice' | 'createCustomer' | 'parkInvoice' | 'refreshStatus', OrderAction>
 
 // Extend this union when implementing another action dialog. A single value keeps dialogs mutually exclusive.
-type ActiveDialog = 'createCustomer' | null
+type ActiveDialog = 'createCustomer' | 'parkInvoice' | null
 
 type OrderActionContextProps = { actions: OrderActions; orderStatus: OrderStatus; isRefreshing: boolean }
 const OrderActionsContext = createContext<OrderActionContextProps | null>(null)
@@ -56,13 +57,23 @@ export function OrderActionsProvider({ order, orderStatus: initialOrderStatus, c
       onClick: () => setActiveDialog('createCustomer'),
       disabled: isRefreshing || orderStatus.billing.state === 'found' || orderStatus.shipping.state === 'found',
     },
-    parkInvoice: { label: t('parkInvoice'), icon: FileText, onClick: () => placeholder(t('parkInvoice')), disabled: isRefreshing || orderStatus.invoice.state === 'found' },
+    parkInvoice: { label: t('parkInvoice'), icon: FileText, onClick: () => setActiveDialog('parkInvoice'), disabled: isRefreshing || orderStatus.invoice.state === 'found' },
     refreshStatus: { label: t(isRefreshing ? 'refreshing' : 'refreshStatus'), icon: RefreshCw, onClick: refresh, disabled: isRefreshing },
   }
 
   return (
     <OrderActionsContext.Provider value={{ actions, orderStatus, isRefreshing }}>
       {children}
+      {activeDialog === 'parkInvoice' && (
+        <ParkInvoiceDialog
+          orderId={order.id}
+          onClose={closeDialog}
+          onCreated={() => {
+            refresh()
+            closeDialog()
+          }}
+        />
+      )}
       {activeDialog === 'createCustomer' && (
         <CreateCustomerDialog
           order={order}
