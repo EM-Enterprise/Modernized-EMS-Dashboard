@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { getI18n } from '@/src/i18n/server-localization'
-import { auth } from '@/src/lib/auth/server'
+import { getAuth } from '@/src/lib/auth/server'
 import _logger from '@/src/lib/log/Logger'
 import { LoginProps, safeParseLoginProps, safeParseSignupProps, SignupProps } from '@/src/schemas/AuthenticationSchema'
 // eslint-disable-next-line unused-imports/no-unused-imports, @typescript-eslint/no-unused-vars
@@ -37,7 +37,7 @@ export async function loginAction(_: LoginAuthState, values: LoginProps): Promis
   const { callbackURL, ...data } = parsed.data
 
   try {
-    await auth.api.signInEmail({ body: data })
+    await getAuth().api.signInEmail({ body: data })
   } catch (e: Any) {
     if (e?.statusCode === 401) {
       return { success: false, rootError: 'Wrong e-mail address or password.', values }
@@ -65,7 +65,7 @@ export async function signupAction(_: SignupAuthState, values: SignupProps): Pro
   const { callbackURL, ...data } = parsed.data
 
   try {
-    await auth.api.signUpEmail({ body: data })
+    await getAuth().api.signUpEmail({ body: data })
   } catch (e: Any) {
     if (e?.statusCode === 409) {
       return {

@@ -1,7 +1,5 @@
-import dotenv from 'dotenv'
+import 'server-only'
 import { z } from 'zod'
-
-dotenv.config()
 
 export const envSchema = z
   .object({
@@ -81,12 +79,34 @@ export const envSchema = z
     }
   })
 
-const res = envSchema.safeParse(process.env)
-if (res.error) {
-  const e = new Error(`Missing Environment Variables: \n ${JSON.stringify(res.error.flatten().fieldErrors, null, 2)}`)
-  e.stack = ''
-  throw e
+export type Env = z.infer<typeof envSchema>
+
+let cachedEnv: Env | undefined
+
+/** Validate once per server instance, preserving the schema's defaults and transformations. */
+export function validateEnv(): Env {
+  if (cachedEnv) return cachedEnv
+
+  const result = envSchema.safeParse(process.env)
+  if (!result.success) {
+    // Report field names and issue codes only: Zod messages can contain input values.
+    const issues = result.error.issues.map((issue) => `${issue.path.join('.') || 'environment'} (${issue.code})`)
+    throw new Error(`Invalid environment variables: ${issues.join(', ')}. Check the server environment configuration.`)
+  }
+
+  cachedEnv = result.data
+  return cachedEnv
 }
 
-const env = res.data
+// Keep existing env.KEY consumers, without validating merely by importing a module
+// during route collection. Instrumentation validates before requests are handled.
+const env = new Proxy({} as Env, {
+  get: (_target, key) => Reflect.get(validateEnv(), key),
+  has: (_target, key) => Reflect.has(validateEnv(), key),
+  ownKeys: () => Reflect.ownKeys(validateEnv()),
+  getOwnPropertyDescriptor: (_target, key) => {
+    const descriptor = Object.getOwnPropertyDescriptor(validateEnv(), key)
+    return descriptor && { ...descriptor, configurable: true }
+  },
+})
 export default env

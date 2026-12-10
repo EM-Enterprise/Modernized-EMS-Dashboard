@@ -22,43 +22,58 @@ const initProvider = <K extends keyof SocialProviders>(name: K, config: Partial<
   return providerConfig
 }
 
-export const auth = betterAuth({
-  rateLimit: {
-    enabled: env.NEXT_PUBLIC_MODE === 'test' ? false : true,
-  },
-  user: {
-    modelName: 'User',
-  },
-  account: {
-    modelName: 'Account',
-    fields: {
-      userId: 'user_id',
+function createAuth() {
+  return betterAuth({
+    rateLimit: {
+      enabled: env.NEXT_PUBLIC_MODE === 'test' ? false : true,
     },
-  },
-  session: {
-    modelName: 'Session',
-    fields: {
-      userId: 'user_id',
+    user: {
+      modelName: 'User',
     },
-  },
-  verification: {
-    modelName: 'Verification',
-  },
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: 8,
-    autoSignIn: true,
-  },
-  socialProviders: {
-    ...initProvider('github', { clientId: env.AUTH_GITHUB_ID, clientSecret: env.AUTH_GITHUB_SECRET }),
-    ...initProvider('google', { clientId: env.AUTH_GOOGLE_ID, clientSecret: env.AUTH_GOOGLE_SECRET }),
-  },
-  plugins: [],
-})
-export type BetterAuthUser = NonNullable<Awaited<ReturnType<typeof auth.api.getSession<boolean>>>>['user']
+    account: {
+      modelName: 'Account',
+      fields: {
+        userId: 'user_id',
+      },
+    },
+    session: {
+      modelName: 'Session',
+      fields: {
+        userId: 'user_id',
+      },
+    },
+    verification: {
+      modelName: 'Verification',
+    },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      autoSignIn: true,
+    },
+    socialProviders: {
+      ...initProvider('github', { clientId: env.AUTH_GITHUB_ID, clientSecret: env.AUTH_GITHUB_SECRET }),
+      ...initProvider('google', { clientId: env.AUTH_GOOGLE_ID, clientSecret: env.AUTH_GOOGLE_SECRET }),
+    },
+    plugins: [],
+  })
+}
 
-export async function getServerSession(): Promise<NonNullable<Awaited<ReturnType<typeof auth.api.getSession<boolean>>>> | { user?: undefined; session?: undefined }> {
-  const session = await auth.api.getSession({ headers: await headers() })
+let auth: ReturnType<typeof createAuth> | undefined
+
+// Route modules are imported during build; initialize auth only when handling requests.
+export function getAuth(): ReturnType<typeof createAuth> {
+  return (auth ??= createAuth())
+}
+
+async function getSession() {
+  const requestHeaders = await headers()
+  return getAuth().api.getSession({ headers: requestHeaders })
+}
+
+export type BetterAuthUser = NonNullable<Awaited<ReturnType<typeof getSession>>>['user']
+
+export async function getServerSession(): Promise<NonNullable<Awaited<ReturnType<typeof getSession>>> | { user?: undefined; session?: undefined }> {
+  const session = await getSession()
 
   return session ?? { user: undefined, session: undefined }
 }

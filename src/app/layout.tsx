@@ -1,4 +1,3 @@
-import '@/lib/Shared/Env'
 import './globals.css'
 import type { Metadata } from 'next'
 import SideBar from '@/components/root/Navigation/SideBar'

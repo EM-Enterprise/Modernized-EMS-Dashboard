@@ -42,9 +42,19 @@ const logger = winston.createLogger({
         winston.format.printf(({ level, message, timestamp, context, ...rest }) => formatLogMessage({ show: { context: true, args: true }, values: { level, message, timestamp, context, ...rest } })),
       ),
     }),
-    ...createProductionFileTransports({ create: env.ENABLE_FILE_LOGGING }),
   ],
 }) as ModuleLogger
+
+let fileLoggingInitialized = false
+
+// Runtime configuration is read after instrumentation validates it, never during build imports.
+export function initializeFileLogging(): void {
+  if (fileLoggingInitialized) return
+  for (const transport of createProductionFileTransports({ create: env.ENABLE_FILE_LOGGING })) {
+    logger.add(transport)
+  }
+  fileLoggingInitialized = true
+}
 
 // Implement createModuleLogger so it returns a child logger with that context.
 logger.createModuleLogger = function (this: ModuleLogger, context: string): ModuleLogger {

@@ -1,4 +1,7 @@
 import { toNextJsHandler } from 'better-auth/next-js'
-import { auth } from '@/src/lib/auth/server' // path to your auth file
+import { getAuth } from '@/src/lib/auth/server'
 
-export const { POST, GET } = toNextJsHandler(auth)
+const handler = (request: Request) => toNextJsHandler(getAuth()).GET(request)
+
+export const GET = handler
+export const POST = handler

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Docker tag to create, e.g. dummy-123 or feature-test'
+        description: "Docker tag to create, e.g. dummy-123 or feature-test"
         required: true
         type: string
 
@@ -85,25 +85,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Collect repository variables
-        uses: 0ndt/envfile@v2
-        with:
-          secrets: ${{ toJSON(vars) }}
-          exclude: NEXT_PUBLIC_MODE
-          file: '.env-vars'
-
-      - name: Collect repository secrets
-        uses: 0ndt/envfile@v2
-        with:
-          secrets: ${{ toJSON(secrets) }}
-          file: '.env-secrets'
-          exclude: GH_TOKEN, GITHUB_TOKEN
-
-      - name: Create .env File
-        run: |
-          cat .env-vars >> .env
-          cat .env-secrets >> .env
-
       - name: Store version information
         shell: bash
         env:
@@ -120,6 +101,11 @@ jobs:
           BUILDX_NO_DEFAULT_ATTESTATIONS: 1
         with:
           context: .
+          secrets: |
+            npmrc=//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            NEXT_PUBLIC_BASE_URL=${{ vars.NEXT_PUBLIC_BASE_URL }}
+            NEXT_PUBLIC_MODE=production
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}

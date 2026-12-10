@@ -4,7 +4,7 @@ import { UserAvatar } from '@/src/components/root/Navigation/elements/SidebarUse
 import Card from '@/src/components/Shared/Card'
 import PageHeading from '@/src/components/Shared/PageHeading'
 import { getScopedI18n } from '@/src/i18n/server-localization'
-import { auth, getServerSession } from '@/src/lib/auth/server'
+import { getAuth, getServerSession } from '@/src/lib/auth/server'
 import { cn } from '@/src/lib/Shared/utils'
 
 export default async function AccountPage() {
@@ -52,7 +52,7 @@ async function signout() {
 
   const { user } = await getServerSession()
 
-  await auth.api.signOut({ headers: await headers() })
+  await getAuth().api.signOut({ headers: await headers() })
 
   redirect('/account/login', RedirectType.replace)
 }
