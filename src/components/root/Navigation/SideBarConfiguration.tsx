@@ -1,4 +1,4 @@
-import { HouseIcon } from 'lucide-react'
+import { HandbagIcon, HouseIcon } from 'lucide-react'
 import { SideBarProps } from '@/components/root/Navigation/SideBar'
 import { cn } from '@/src/lib/Shared/utils'
 
@@ -12,6 +12,12 @@ export const sideBarConfiguration: SideBarProps = {
       label: 'Home',
       href: '/',
       icon: <HouseIcon className={cn(iconClasses, 'stroke-[1.7]')} />,
+    },
+    {
+      type: 'navigation',
+      label: 'Orders',
+      href: '/orders',
+      icon: <HandbagIcon className={iconClasses} />,
     },
   ],
 }

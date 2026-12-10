@@ -20,7 +20,8 @@ export default {
     Breadcrumbs: {
       root: 'Home',
       account: 'Account',
-      'not-allowed': 'Not Allowed'
+      'not-allowed': 'Not Allowed',
+      orders: 'Orders'
     }
   },
   Home: {},
@@ -94,5 +95,53 @@ export default {
         positive: 'Number must be greater than 0'
       }
     }
+  },
+  Orders: {
+    title: 'Onlineshop Orders',
+    description: 'The latest 20 orders from your WooCommerce store.',
+    loadError: 'Orders could not be loaded. Please reload the page to try again.',
+    all: 'All',
+    unfulfilled: 'Unfulfilled',
+    unpaid: 'Unpaid',
+    open: 'Open',
+    closed: 'Closed',
+    localDelivery: 'Local Delivery',
+    orderId: 'Order ID',
+    customer: 'Customer',
+    total: 'Total',
+    items: 'Items',
+    orderDate: 'Order Date',
+    payment: 'Payment',
+    paymentMethod: 'Payment Method',
+    fulfillment: 'Fulfillment',
+    trackingNumber: 'Tracking Number',
+    paid: 'Success',
+    pending: 'Pending',
+    failed: 'Failed',
+    refunded: 'Refunded',
+    cancelled: 'Cancelled',
+    fulfilled: 'Fulfilled',
+    delivered: 'Delivered',
+    noShipping: 'No shipping needed',
+    partial: 'Partially shipped',
+    ready: 'Ready to ship',
+    trash: 'Deleted',
+    guest: 'Guest',
+    'itemCount#one': '{count} item',
+    'itemCount#other': '{count} items',
+    itemCount: '{count} items',
+    selectAll: 'Select all visible orders',
+    selectOrder: 'Select order {number}',
+    search: 'Search orders…',
+    columns: 'Customize columns',
+    views: 'Order views',
+    clearFilters: 'Clear filters',
+    sortBy: 'Sort by {column}',
+    noMatches: 'No matching orders',
+    adjustFilters: 'Try a different search or clear your filters.',
+    empty: 'No orders yet',
+    emptyDescription: 'New orders will appear here when customers place them.',
+    showing: 'Showing {count} of {total} latest orders',
+    selected: '{count} selected'
   }
 } as const
