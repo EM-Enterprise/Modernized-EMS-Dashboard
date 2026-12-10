@@ -35,6 +35,10 @@ export default {
     }
   },
   Components: {
+    Sidebar: {
+      home: 'Home',
+      orders: 'Orders'
+    },
     ConfirmationDialog: {
       default_title: 'Are you absolutely sure?',
       default_body: 'This action cannot be undone. This will permanently delete this element from your account and remove its data from our servers.',

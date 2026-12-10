@@ -26,6 +26,10 @@ export default {
   },
   Home: {},
   Components: {
+    Sidebar: {
+      home: 'Startseite',
+      orders: 'Bestellungen'
+    },
     ConfirmationDialog: {
       default_title: 'Bist du absolut sicher?',
       default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \n' +

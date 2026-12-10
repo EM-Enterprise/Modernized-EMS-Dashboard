@@ -25,6 +25,10 @@
   },
   "Home": {},
   "Components": {
+    "Sidebar": {
+      "home": "Startseite",
+      "orders": "Bestellungen"
+    },
     "ConfirmationDialog": {
       "default_title": "Bist du absolut sicher?",
       "default_body": "Diese Aktion kann nicht rückgängig gemacht werden. \nDadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.",

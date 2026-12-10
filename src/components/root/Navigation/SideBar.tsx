@@ -3,6 +3,7 @@ import { DesktopSidebar } from '@/components/root/Navigation/desktop/DesktopSide
 import MobileSideBar from '@/components/root/Navigation/mobile/MobileSideBar'
 import { SidebarStoreProvider, SidebarStoreProviderProps } from '@/components/root/Navigation/SidebarStoreProvider'
 import ConditionalBreakpointRendering from '@/src/components/Shared/ConditionalBreakpointRendering'
+import type { ScopedTranslationKeys } from '@/src/i18n/locales/types'
 
 type SidebarSeparator = {
   type: 'separator'
@@ -11,7 +12,7 @@ type SidebarSeparator = {
 
 type BasicSidebarElement = {
   type: 'navigation'
-  label: string
+  labelKey: ScopedTranslationKeys<'Components.Sidebar'>
   icon: ReactNode
   href?: string
 }

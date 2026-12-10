@@ -9,13 +9,13 @@ export const sideBarConfiguration: SideBarProps = {
   elements: [
     {
       type: 'navigation',
-      label: 'Home',
+      labelKey: 'home',
       href: '/',
       icon: <HouseIcon className={cn(iconClasses, 'stroke-[1.7]')} />,
     },
     {
       type: 'navigation',
-      label: 'Orders',
+      labelKey: 'orders',
       href: '/orders',
       icon: <HandbagIcon className={iconClasses} />,
     },
