@@ -7,6 +7,13 @@ export const envSchema = z
     NEXT_PUBLIC_BASE_URL: z.string().startsWith('http').includes('://'),
     AUTH_SECRET: z.base64(),
 
+    MONGODB_DATABASE_HOST: z.string().min(1),
+    MONGODB_DATABASE_PORT: z.coerce.number().int().min(1).max(65535).default(27017),
+    MONGODB_DATABASE_NAME: z.string().min(1),
+    MONGODB_DATABASE_USER: z.string().min(1).optional(),
+    MONGODB_DATABASE_PASSWORD: z.string().min(1).optional(),
+    MONGODB_DATABASE_EXTRA_URI_ARGS: z.string().optional().describe('MongoDB URI query parameters without the leading ?. authSource defaults to MONGODB_DATABASE_NAME unless explicitly provided.'),
+
     AUTH_GITHUB_ENABLED: z.boolean().optional().default(false),
     AUTH_GITHUB_ID: z.string().min(1, 'AUTH_GITHUB_ID cannot be empty!').optional(),
     AUTH_GITHUB_SECRET: z.string().min(1, 'AUTH_GITHUB_SECRET cannot be empty!').optional(),
@@ -32,6 +39,14 @@ export const envSchema = z
     WOOCOMMERCE_CONSUMER_SECRET: z.string().startsWith('cs_', { message: 'consumerSecret must start with "cs_"' }).min(10, { message: 'consumerSecret must be at least 10 characters long' }),
   })
   .superRefine((env, ctx) => {
+    if (env.MONGODB_DATABASE_USER === undefined || env.MONGODB_DATABASE_PASSWORD === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [env.MONGODB_DATABASE_USER === undefined ? 'MongoDB_DATABASE_USER' : 'MongoDB_DATABASE_PASSWORD'],
+        message: 'MongoDB authentication requires both MongoDB_DATABASE_USER and MongoDB_DATABASE_PASSWORD.',
+      })
+    }
+
     // Provider checks + logging
     const providers = [
       { name: 'GitHub', idKey: 'AUTH_GITHUB_ID' as const, secretKey: 'AUTH_GITHUB_SECRET' as const },

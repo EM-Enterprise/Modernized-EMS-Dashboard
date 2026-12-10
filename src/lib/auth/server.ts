@@ -1,7 +1,11 @@
+import 'server-only'
 import { betterAuth } from 'better-auth'
-import { isEmpty } from 'lodash'
+import { mongodbAdapter } from 'better-auth/adapters/mongodb'
+import { nextCookies } from 'better-auth/next-js'
+import isEmpty from 'lodash/isEmpty'
 import { headers } from 'next/headers'
 import env from '@/lib/Shared/Env'
+import getMongoDBClient from '@/src/lib/auth/mongoDBClient'
 
 type SocialProviders = NonNullable<Parameters<typeof betterAuth>[0]['socialProviders']>
 type ProviderConfig<K extends keyof SocialProviders> = Partial<Pick<SocialProviders, K>>
@@ -24,26 +28,28 @@ const initProvider = <K extends keyof SocialProviders>(name: K, config: Partial<
 
 function createAuth() {
   return betterAuth({
+    secret: env.AUTH_SECRET,
+    database: mongodbAdapter(getMongoDBClient().db(env.MONGODB_DATABASE_NAME)),
     rateLimit: {
       enabled: env.NEXT_PUBLIC_MODE === 'test' ? false : true,
     },
     user: {
-      modelName: 'User',
+      modelName: 'users',
     },
     account: {
-      modelName: 'Account',
+      modelName: 'accounts',
       fields: {
         userId: 'user_id',
       },
     },
     session: {
-      modelName: 'Session',
+      modelName: 'sessions',
       fields: {
         userId: 'user_id',
       },
     },
     verification: {
-      modelName: 'Verification',
+      modelName: 'verification_tokens',
     },
     emailAndPassword: {
       enabled: true,
@@ -54,7 +60,7 @@ function createAuth() {
       ...initProvider('github', { clientId: env.AUTH_GITHUB_ID, clientSecret: env.AUTH_GITHUB_SECRET }),
       ...initProvider('google', { clientId: env.AUTH_GOOGLE_ID, clientSecret: env.AUTH_GOOGLE_SECRET }),
     },
-    plugins: [],
+    plugins: [nextCookies()],
   })
 }
 
