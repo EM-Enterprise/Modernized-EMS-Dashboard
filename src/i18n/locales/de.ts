@@ -20,15 +20,15 @@ export default {
     Breadcrumbs: {
       root: 'Home',
       account: 'Account',
-      'not-allowed': 'Nicht erlaubt'
+      'not-allowed': 'Nicht erlaubt',
+      orders: 'Bestellungen'
     }
   },
   Home: {},
   Components: {
     ConfirmationDialog: {
       default_title: 'Bist du absolut sicher?',
-      default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \n' +
-        'Dadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.',
+      default_body: 'Diese Aktion kann nicht rückgängig gemacht werden. \nDadurch wird dieses Element dauerhaft aus Ihrem Konto gelöscht und seine Daten von unseren Servern entfernt.',
       default_cancel_label: 'Abbrechen',
       default_confirm_label: 'Weiter'
     },
@@ -95,5 +95,53 @@ export default {
         positive: 'Diese Zahl muss größer als 0 sein'
       }
     }
+  },
+  Orders: {
+    title: 'Onlineshop-Bestellungen',
+    description: 'Die letzten 20 Bestellungen aus deinem WooCommerce-Shop.',
+    loadError: 'Die Bestellungen konnten nicht geladen werden. Bitte lade die Seite erneut.',
+    all: 'Alle',
+    unfulfilled: 'Nicht versendet',
+    unpaid: 'Unbezahlt',
+    open: 'Offen',
+    closed: 'Abgeschlossen',
+    localDelivery: 'Lokale Lieferung',
+    orderId: 'Bestellnummer',
+    customer: 'Kunde',
+    total: 'Gesamt',
+    items: 'Artikel',
+    orderDate: 'Bestelldatum',
+    payment: 'Zahlung',
+    paymentMethod: 'Zahlungsart',
+    fulfillment: 'Versandstatus',
+    trackingNumber: 'Sendungsnummer',
+    paid: 'Bezahlt',
+    pending: 'Ausstehend',
+    failed: 'Fehlgeschlagen',
+    refunded: 'Erstattet',
+    cancelled: 'Storniert',
+    fulfilled: 'Versendet',
+    delivered: 'Zugestellt',
+    noShipping: 'Kein Versand nötig',
+    partial: 'Teilweise versendet',
+    ready: 'Versandbereit',
+    trash: 'Gelöscht',
+    guest: 'Gast',
+    'itemCount#one': '{count} Artikel',
+    'itemCount#other': '{count} Artikel',
+    itemCount: '{count} Artikel',
+    selectAll: 'Alle sichtbaren Bestellungen auswählen',
+    selectOrder: 'Bestellung {number} auswählen',
+    search: 'Bestellungen suchen…',
+    columns: 'Spalten anpassen',
+    views: 'Bestellansichten',
+    clearFilters: 'Filter zurücksetzen',
+    sortBy: 'Nach {column} sortieren',
+    noMatches: 'Keine passenden Bestellungen',
+    adjustFilters: 'Versuche eine andere Suche oder setze die Filter zurück.',
+    empty: 'Noch keine Bestellungen',
+    emptyDescription: 'Neue Bestellungen erscheinen hier, sobald Kunden bestellen.',
+    showing: '{count} von {total} letzten Bestellungen',
+    selected: '{count} ausgewählt'
   }
 } as const
