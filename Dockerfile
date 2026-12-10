@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package.json .
 COPY pnpm-lock.yaml .
 
+RUN corepack enable
 RUN pnpm i --frozen-lockfile
 
 # Second Step - Build the application
