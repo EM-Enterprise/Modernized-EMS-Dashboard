@@ -1,12 +1,16 @@
+'use client'
+
 import { twMerge } from 'tailwind-merge'
 import SidebarElementContent from '@/components/root/Navigation/elements/SidebarElementContent'
 import { PinSidebarButton } from '@/components/root/Navigation/mobile/PinSidebarButton'
 import { sideBarConfiguration } from '@/components/root/Navigation/SideBarConfiguration'
 import { CloseMobileSidebarLink } from '@/src/components/root/Navigation/mobile/MobileSidebarDialog'
 import { SidebarItem } from '@/src/components/root/Navigation/SideBar'
+import { useScopedI18n } from '@/src/i18n/client-localization'
 import { cn } from '@/src/lib/Shared/utils'
 
 export default function RenderSideBarItems() {
+  const t = useScopedI18n('Components.Sidebar')
   const { elements } = sideBarConfiguration
 
   return (
@@ -15,7 +19,7 @@ export default function RenderSideBarItems() {
       <PinSidebarButton />
 
       <div className='mt-8 flex flex-col gap-2 md:gap-3'>
-        {elements.map((item, idx) => (item.type === 'navigation' ? <NavigationSidebarElement key={idx} {...item} /> : <SeparatorElement key={item.type + idx} {...item} />))}
+        {elements.map((item, idx) => (item.type === 'navigation' ? <NavigationSidebarElement key={idx} {...item} label={t(item.labelKey)} /> : <SeparatorElement key={item.type + idx} {...item} />))}
       </div>
     </div>
   )
@@ -25,7 +29,7 @@ function SeparatorElement({ classes }: {} & Extract<SidebarItem, { type: 'separa
   return <div className={cn('h-1 border border-neutral-700 dark:border-neutral-200', classes)} />
 }
 
-export function NavigationSidebarElement({ label, icon, className, href }: { className?: string } & Omit<Extract<SidebarItem, { type: 'navigation' }>, 'type'>) {
+export function NavigationSidebarElement({ label, icon, className, href }: { label: string; className?: string } & Omit<Extract<SidebarItem, { type: 'navigation' }>, 'type' | 'labelKey'>) {
   return (
     <CloseMobileSidebarLink
       aria-label='sidebar item'

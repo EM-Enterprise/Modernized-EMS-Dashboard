@@ -1,75 +1,83 @@
-import { useActionState, useCallback, useMemo, useTransition } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FieldValues, Resolver, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { RHFBaseReturn, RHFServerAction, RHFServerReturn, RHFServerState, RHFWithServerReturn, UseRHFFormProps, UseRHFOptions } from '@/src/hooks/Shared/form/react-hook-form/type'
-import { buildBaseReturn, createNoopServerAction, isServerAction, useServerValidationResults } from '@/src/hooks/Shared/form/react-hook-form/utilts'
+import { createServerActionRunner, ServerActionSubmission } from '@/src/hooks/Shared/form/react-hook-form/serverAction'
+import { RHFBaseReturn, RHFServerState, RHFWithServerReturn, UseRHFFormProps, UseRHFOptions } from '@/src/hooks/Shared/form/react-hook-form/type'
+import { buildBaseFormReturn } from '@/src/hooks/Shared/form/react-hook-form/utils'
 import { extractDescriptionMap } from '@/src/schemas/utils/extractDescriptions'
 import { schemaUtilities } from '@/src/schemas/utils/schemaUtilities'
 
+/** Initializes RHF with a Zod resolver and field descriptions, without a server action. */
+export default function useRHF<TSchema extends z.ZodType<object>>(schema: TSchema, formProps?: UseRHFFormProps<z.output<TSchema>>): RHFBaseReturn<z.output<TSchema>>
 /**
- * Internal hook that encapsulates all server-action/useActionState wiring.
- * Keeps `useRHF` body focused on "schema + RHF init + return shape".
+ * Initializes RHF with client validation and server-action submission.
+ *
+ * @param schema - Zod schema used to validate and parse submitted values.
+ * @param formProps - RHF configuration, including a factory for initial values.
+ * @param serverOptions - Action, initial action state, and optional result callbacks.
+ * @returns RHF helpers plus typed action state and an awaitable submission handler.
+ *
+ * @remarks
+ * Connect `runServerValidation` to `form.handleSubmit`. Client validation then
+ * precedes the action, and server errors are applied before RHF finishes submission.
+ * Values are never reset implicitly; call `form.reset` when the caller needs it.
+ *
+ * @example
+ * ```tsx
+ * const { form, runServerValidation } = useRHF(schema, formProps, {
+ *   serverAction: createCustomerAction,
+ *   initialActionState: { success: false },
+ *   onSuccess: ({ customerId }) => onCreated(customerId),
+ *   onServerError: () => 'Please try again',
+ * })
+ * return <form onSubmit={form.handleSubmit(runServerValidation)}>...</form>
+ * ```
  */
-function useServerValidation<Type extends object>(options?: UseRHFOptions<Type>): RHFServerReturn<Type> & { hasServerValidation: boolean } {
-  const serverAction = options?.serverAction
-  const initialActionState = options?.initialActionState ?? ({} as RHFServerState<Type>)
-  const hasServerValidation = isServerAction(serverAction)
-
-  // Hooks must not be conditional; always provide an action function.
-  const actionForUseActionState = (serverAction ?? createNoopServerAction<Type>()) as RHFServerAction<Type>
-
-  const [serverState, dispatchServerAction] = useActionState<RHFServerState<Type>, Type>(actionForUseActionState, initialActionState)
-
-  const [isServerValidationPending, startTransition] = useTransition()
-
-  const runServerValidation = useCallback(
-    (values: Type) => {
-      if (!hasServerValidation) return
-      startTransition(() => {
-        dispatchServerAction(values)
-      })
-    },
-    [hasServerValidation, dispatchServerAction, startTransition],
-  )
-
-  return { hasServerValidation, state: serverState, runServerValidation, isServerValidationPending }
-}
-
-// prettier-ignore
-export default function useRHF<TSchema extends z.ZodType<X>, X extends object = object>( schema: TSchema, formProps?: UseRHFFormProps<z.output<TSchema>>): RHFBaseReturn<z.output<TSchema>>
-
-// prettier-ignore
-export default function useRHF<TSchema extends z.ZodType<X>, X extends object = object>( schema: TSchema, formProps: UseRHFFormProps<z.output<TSchema>> | undefined, options: UseRHFOptions<z.output<TSchema>>): RHFWithServerReturn<z.output<TSchema>>
-
-/**
- * Combines react-hook-form initialization with Zod schema validation + schema descriptions.
- * Optionally wires up a Next.js server action (useActionState) for server-side validation.
- */
-export default function useRHF<TSchema extends z.ZodType<X>, X extends object = object>(schema: TSchema, formProps?: UseRHFFormProps<z.output<TSchema>>, options?: UseRHFOptions<z.output<TSchema>>) {
+export default function useRHF<TSchema extends z.ZodType<object>, TActionState extends RHFServerState<z.output<TSchema>> = RHFServerState<z.output<TSchema>>>(
+  schema: TSchema,
+  formProps: UseRHFFormProps<z.output<TSchema>> | undefined,
+  serverOptions: UseRHFOptions<z.output<TSchema>, TActionState>,
+): RHFWithServerReturn<z.output<TSchema>, TActionState>
+export default function useRHF<TSchema extends z.ZodType<object>, TActionState extends RHFServerState<z.output<TSchema>> = RHFServerState<z.output<TSchema>>>(
+  schema: TSchema,
+  formProps?: UseRHFFormProps<z.output<TSchema>>,
+  serverOptions?: UseRHFOptions<z.output<TSchema>, TActionState>,
+) {
   const descriptions = useMemo(() => extractDescriptionMap(schema), [schema])
-  const { hasServerValidation, ...serverReturnProps } = useServerValidation<z.output<TSchema>>(options)
+  const [serverSubmission, setServerSubmission] = useState<ServerActionSubmission<TActionState>>(() => ({
+    // The fallback keeps hook initialization unconditional in client-only forms;
+    // their return value never exposes this placeholder action state.
+    actionState: serverOptions?.initialActionState ?? ({ success: false } as TActionState),
+    isPending: false,
+    actionSucceeded: false,
+  }))
   const { instantiate } = schemaUtilities(schema)
 
   const form = useForm<z.output<TSchema>>({
-    resolver: zodResolver(schema as z.ZodType<X, FieldValues>) as unknown as Resolver<z.output<TSchema>>,
+    // The resolver parses with the actual schema. The assertion bridges the
+    // generic schema to this wrapper's existing output-based RHF value type.
+    resolver: zodResolver(schema as z.ZodType<object, FieldValues>) as unknown as Resolver<z.output<TSchema>>,
     ...formProps,
-    defaultValues:
-      typeof formProps?.defaultValues === 'function' ? formProps.defaultValues(serverReturnProps.state.values, instantiate({ stripDefaultValues: true, generateRandomNumbers: false })) : undefined,
+    // RHF caches defaultValues; later action results do not overwrite user edits.
+    defaultValues: formProps?.defaultValues?.(serverSubmission.actionState.values, instantiate({ stripDefaultValues: true, generateRandomNumbers: false })),
   })
 
-  const base = buildBaseReturn(form, descriptions)
+  // Keep one runner for the mounted form. Recreating it on render would lose its
+  // previous action state and allow duplicate requests during an active submission.
+  const [submitServerAction] = useState(() => createServerActionRunner(serverSubmission.actionState, form, setServerSubmission))
+  const runServerValidation = useCallback((values: z.output<TSchema>) => (serverOptions ? submitServerAction(values, serverOptions) : Promise.resolve(undefined)), [serverOptions, submitServerAction])
+  const baseFormReturn = buildBaseFormReturn(form, descriptions)
 
-  useServerValidationResults(hasServerValidation, serverReturnProps.state, { setError: form.setError, clearErrors: form.clearErrors })
+  if (!serverOptions) return baseFormReturn
 
-  if (!hasServerValidation) return base
-
-  const serverReturn: RHFWithServerReturn<z.output<TSchema>> = {
-    ...base,
-    ...serverReturnProps,
-    isValidationComplete:
-      form.formState.isSubmitted && form.formState.isSubmitSuccessful && (!form.formState.isSubmitting || !serverReturnProps.isServerValidationPending) && !serverReturnProps.isServerValidationPending,
+  const formWithServerAction: RHFWithServerReturn<z.output<TSchema>, TActionState> = {
+    ...baseFormReturn,
+    state: serverSubmission.actionState,
+    runServerValidation,
+    isServerValidationPending: serverSubmission.isPending,
+    // RHF finishing its callback alone does not prove that the server succeeded.
+    isValidationComplete: baseFormReturn.isValidationComplete && serverSubmission.actionSucceeded && !serverSubmission.isPending,
   }
-
-  return serverReturn
+  return formWithServerAction
 }

@@ -1,47 +1,112 @@
 import { DefaultValues, UseFormProps, UseFormReturn } from 'react-hook-form'
 import { extractDescriptionMap } from '@/src/schemas/utils/extractDescriptions'
 
-export type RHFServerState<Type extends object> = {
+/**
+ * Common validation result understood by `useRHF`.
+ *
+ * @typeParam TFormValues - Parsed form values sent to the action.
+ * @remarks
+ * Extend this type with domain results, such as a customer ID. A discriminated
+ * union on `success` lets `onSuccess` expose only the successful result's fields.
+ */
+export type RHFServerState<TFormValues extends object> = {
+  /** Whether the server accepted the submission and completed its work. */
   success: boolean
-  fieldErrors?: Partial<Record<keyof Type, string[]>>
+  /** Field-specific validation messages applied to RHF when success is false. */
+  fieldErrors?: Partial<Record<keyof TFormValues, string[]>>
+  /** Form-level failure message applied to RHF's root error. */
   rootError?: string
-  values?: Type
+  /** Optional values for initializing a form; later results do not reset inputs. */
+  values?: TFormValues
 }
 
-export type RHFServerAction<Type extends object> = (prev: RHFServerState<Type>, data: Type) => Promise<RHFServerState<Type>>
+/**
+ * An action receiving previous action state and the current parsed form values.
+ *
+ * @typeParam TFormValues - Parsed form values sent to the action.
+ * @typeParam TActionState - Validation state extended with any domain-specific result.
+ * @remarks
+ * The first call receives `initialActionState`; later calls receive the latest
+ * resolved result, including validation failures. Exceptions do not replace it.
+ */
+export type RHFServerAction<TFormValues extends object, TActionState extends RHFServerState<TFormValues> = RHFServerState<TFormValues>> = (
+  previousActionState: TActionState,
+  values: TFormValues,
+) => Promise<TActionState>
 
-export type UseRHFOptions<Type extends object> = {
-  initialActionState: RHFServerState<Type>
-  serverAction: RHFServerAction<Type>
-}
-
-export type UseRHFFormProps<Type extends object> = Omit<UseFormProps<Type>, 'resolver' | 'defaultValues'> & {
+/** Configures server submission without coupling the hook to a specific mutation. */
+export type UseRHFOptions<TFormValues extends object, TActionState extends RHFServerState<TFormValues> = RHFServerState<TFormValues>> = {
   /**
-   * Dynamically build the form default values
-   * @param stateValues The values returned by the server-validation action, e.g. to preserver user-inputs after submission
-   * @param instantiatedValues Property instantiations of the schema without default-values, thus string --> '', number --> 0, ...
-   * @returns The form default values
+   * State supplied to the first action call. Changes after mount are ignored.
+   * `NoInfer` keeps the action's type as the source for result inference.
    */
-  defaultValues?: (stateValues: RHFServerState<Type>['values'], instantiatedValues: Type) => DefaultValues<Type>
+  initialActionState: NoInfer<TActionState>
+  /** Action invoked after client validation when using handleSubmit(runServerValidation). */
+  serverAction: RHFServerAction<TFormValues, TActionState>
+  /**
+   * Runs once when the action returns success, with its narrowed result and submitted values.
+   * Async callbacks are awaited. Callback exceptions propagate instead of being
+   * mapped through onServerError, since the server mutation has already finished.
+   */
+  onSuccess?: (actionState: TActionState & { success: true }, values: TFormValues) => void | Promise<void>
+  /**
+   * Converts an unexpected action exception into a root error message.
+   * Without this mapper, the submission promise rejects. Returned validation
+   * failures use fieldErrors/rootError directly and do not invoke this mapper.
+   */
+  onServerError?: (error: unknown, values: TFormValues) => string
 }
 
-export type RHFBaseReturn<Type extends object> = {
-  form: UseFormReturn<Type>
+/** RHF configuration with a schema-aware factory replacing RHF's defaultValues option. */
+export type UseRHFFormProps<TFormValues extends object> = Omit<UseFormProps<TFormValues>, 'resolver' | 'defaultValues'> & {
+  /**
+   * Builds initial values from action state and schema-derived placeholders.
+   *
+   * @param stateValues - Values from the current action state; initially from initialActionState.
+   * @param instantiatedValues - Schema placeholders with defaults stripped, such as empty strings.
+   * @returns Initial RHF values. RHF caches these; later action results do not
+   * overwrite edits. Use form.reset explicitly when needed.
+   */
+  defaultValues?: (stateValues: RHFServerState<TFormValues>['values'], instantiatedValues: TFormValues) => DefaultValues<TFormValues>
+}
+
+/** Form helpers available with or without a server action. */
+export type RHFBaseReturn<TFormValues extends object> = {
+  /** Underlying RHF instance for field registration, validation, and explicit resets. */
+  form: UseFormReturn<TFormValues>
+  /** Field descriptions extracted from the Zod schema. */
   descriptions: ReturnType<typeof extractDescriptionMap>
   /**
-   * This property is set to true when both the client- and server- validation is complete. Previously this state was manually declared and usually named as `isEvaluated`.
+   * Whether a successful submission has finished. With server support enabled,
+   * also requires server success and no pending action or success callback.
+   * This describes submission status, rather than validation of subsequent edits.
    */
   isValidationComplete: boolean
+  /** Shared props for schema-aware field components. */
   baseFieldProps: {
-    form: UseFormReturn<Type>
+    form: UseFormReturn<TFormValues>
     descriptions: ReturnType<typeof extractDescriptionMap>
   }
 }
 
-export type RHFServerReturn<Type extends object> = {
-  runServerValidation: (values: Type) => void
-  state: RHFServerState<Type>
+/** Additional helpers exposed when server-action options are supplied to useRHF. */
+export type RHFServerReturn<TFormValues extends object, TActionState extends RHFServerState<TFormValues> = RHFServerState<TFormValues>> = {
+  /**
+   * Submits parsed values and applies server errors before resolving.
+   *
+   * @param values - Values validated by form.handleSubmit.
+   * @returns The action result, or undefined for a mapped action exception.
+   * @remarks
+   * Pass to form.handleSubmit so RHF awaits the entire request. Concurrent calls
+   * share the active promise; they do not queue another action with new values.
+   */
+  runServerValidation: (values: TFormValues) => Promise<TActionState | undefined>
+  /** Initial state or latest resolved result, published after the submission settles. Exceptions do not replace it. */
+  state: TActionState
+  /** True while the server action or its success callback is running. */
   isServerValidationPending: boolean
 }
 
-export type RHFWithServerReturn<Type extends object> = RHFBaseReturn<Type> & RHFServerReturn<Type>
+/** Complete return type for forms configured with a server action. */
+export type RHFWithServerReturn<TFormValues extends object, TActionState extends RHFServerState<TFormValues> = RHFServerState<TFormValues>> = RHFBaseReturn<TFormValues> &
+  RHFServerReturn<TFormValues, TActionState>

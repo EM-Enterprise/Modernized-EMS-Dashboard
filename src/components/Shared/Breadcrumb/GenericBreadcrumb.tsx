@@ -9,7 +9,7 @@ import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
 import { cn } from '@/src/lib/Shared/utils'
 import { Any } from '@/types'
 
-export function GenericBreadcrumb({ show = true }: { show?: boolean }) {
+export function GenericBreadcrumb({ show = true, currentPageLabel }: { show?: boolean; currentPageLabel?: string }) {
   const [breadcrumbExists, setBreadcrumbExists] = useState(false)
   const t = useScopedI18n('Shared.Breadcrumbs')
   const locale = useCurrentLocale()
@@ -46,7 +46,7 @@ export function GenericBreadcrumb({ show = true }: { show?: boolean }) {
             <BreadcrumbSeparator />
             <BreadcrumbItem className='capitalize'>
               {isCurrentPage(i) ? (
-                <BreadcrumbPage>{t(segment as Any)}</BreadcrumbPage>
+                <BreadcrumbPage>{currentPageLabel ?? t(segment as Any)}</BreadcrumbPage>
               ) : (
                 <BreadcrumbLink asChild>
                   <Link href={'/' + pages.slice(0, i + 1).join('/')}>{t(segment as Any)}</Link>
