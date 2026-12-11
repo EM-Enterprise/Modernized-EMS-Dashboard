@@ -242,6 +242,8 @@ export default {
     draftInvoice: 'Draft invoice',
     createCustomer: 'Create customer in hellocash',
     parkInvoice: 'Park invoice',
+    deleteParkedInvoice: 'Delete parked invoice {name}',
+    deleteParkedInvoiceFailed: 'The parked invoice could not be deleted. Please refresh the status before trying again.',
     refreshStatus: 'Refresh',
     createCustomer_card_label: 'Register customer',
     parkInvoice_card_label: 'Register invoice',

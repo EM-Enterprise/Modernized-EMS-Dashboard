@@ -1,6 +1,7 @@
 'use client'
-import { CalendarDays, Check, CircleDollarSign, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Truck, UserRound } from 'lucide-react'
+import { CalendarDays, Check, CircleDollarSign, CircleSmallIcon, Clock3, CreditCard, Mail, MapPin, Package, Phone, ShoppingBag, Trash2Icon, Truck, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Button } from '@/src/components/shadcn/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/shadcn/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { GenericBreadcrumb } from '@/src/components/Shared/Breadcrumb/GenericBreadcrumb'
@@ -41,9 +42,10 @@ export default function OrderDetails({ order, orderStatus }: { order: OrderDetai
 function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
   const shared = useScopedI18n('Orders')
   const t = useScopedI18n('OrderDetails')
+  const actionLabels = useScopedI18n('OrderActions')
   const locale = useCurrentLocale()
 
-  const { actions, orderStatus, isRefreshing } = useOrderActions()
+  const { actions, orderStatus, isRefreshing, deletingInvoiceIds, deleteParkedInvoice } = useOrderActions()
   const base = `/${locale}/orders`
   const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: order.currency }).format(value)
   const countryNames = new Intl.DisplayNames([locale], { type: 'region' })
@@ -268,9 +270,28 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
                   <span className='text-muted-foreground'>{t('register.invoiceLabel')}</span>
                   <InvoiceParkedBadge status={orderStatus.invoice} isRefreshing={isRefreshing} />
                 </div>
-                {orderStatus.invoice.state === 'found' && (
-                  <p className='text-xs text-muted-foreground'>{t('register.invoiceReference', { names: orderStatus.invoice.parkedInvoices.map((i) => i.name).join(', ') })}</p>
-                )}
+                <ul className='flex list-inside list-disc items-center gap-2 pl-2'>
+                  {orderStatus.invoice.state === 'found' &&
+                    orderStatus.invoice.parkedInvoices.map((invoice) => (
+                      <li key={invoice.id} className='flex items-center gap-2'>
+                        <CircleSmallIcon className='size-2.5 text-muted-foreground' />
+                        <p className='text-xs text-muted-foreground'>{invoice.name} </p>
+
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          intent='destructive'
+                          size='icon-xs'
+                          aria-label={actionLabels('deleteParkedInvoice', { name: invoice.name })}
+                          aria-busy={deletingInvoiceIds.includes(invoice.id)}
+                          disabled={isRefreshing || deletingInvoiceIds.includes(invoice.id)}
+                          isLoading={deletingInvoiceIds.includes(invoice.id)}
+                          onClick={() => deleteParkedInvoice(invoice.id)}>
+                          {!deletingInvoiceIds.includes(invoice.id) && <Trash2Icon aria-hidden='true' />}
+                        </Button>
+                      </li>
+                    ))}
+                </ul>
               </div>
               <OrderActionButton action={actions.parkInvoice} fullWidth />
             </div>

@@ -243,6 +243,8 @@ export default {
     draftInvoice: 'Rechnung parken',
     createCustomer: 'Kunde in Hellocash anlegen',
     parkInvoice: 'Rechnung parken',
+    deleteParkedInvoice: 'Geparkte Rechnung {name} löschen',
+    deleteParkedInvoiceFailed: 'Die geparkte Rechnung konnte nicht gelöscht werden. Bitte aktualisiere den Status vor einem erneuten Versuch.',
     refreshStatus: 'Aktualisieren',
     createCustomer_card_label: 'Hellocash Kunde',
     parkInvoice_card_label: 'Rechnung geparkt',
