@@ -20,7 +20,7 @@ All 27 component files were reviewed. Existing individual Radix package imports,
 | Toggle                        | The additional `xs` size remains available.                                                                                                                                                                                                                                                                   |
 | Chart                         | Per-series colors and light/dark configuration remain supported. Theme-specific series colors use `light-dark()` and inherit the root color scheme, including system preference before an explicit theme is set. Dashed indicators use their series border color.                                             |
 
-Form, label, progress, skeleton, and toggle-group already had matching standard visual styles and did not need changes. The shared Dialog used by CommandDialog was also aligned with the upstream dialog styles while retaining its `onClose` callback.
+Form, label, progress, and toggle-group already had matching standard visual styles and did not need changes. Skeleton keeps its original structure and animation with the dedicated theme color described below. The shared Dialog used by CommandDialog was also aligned with the upstream dialog styles while retaining its `onClose` callback.
 
 ## Theme and future changes
 
@@ -37,6 +37,8 @@ The `outline` variant and its `base`/`input` compatibility aliases use the origi
 Form controls use `--field`, `--field-border`, and `--field-hover` tokens. Inputs, autosizing textareas, select triggers, and input-group containers share a white light-mode surface and clearer border, while dark-mode fills and borders retain their original values. Grouped inner controls remain transparent and borderless so the outer group owns the surface, border, focus, and invalid state. Placeholder and disabled styling are preserved.
 
 Selected default tabs use `--tabs-active` and `--tabs-active-border`, giving them a white surface and visible border in light mode. Dark-mode selected styling is retained. Line tabs keep their transparent surface, transparent border, and underline indicator. The orders toolbar retains its existing transparent tab-list layout and pill-shaped filters; its filter triggers inherit the field surface rather than overriding it with transparency. The existing column-menu secondary-button choice is preserved.
+
+Skeletons use their own `--skeleton` token, paired with `light-dark(var(--color-neutral-300), var(--color-neutral-600))`. These are the exact accent tones used before the redesign, restored specifically for loading placeholders without changing the interaction accent palette. The shared Skeleton keeps its pulse animation, dimensions, props, and class overrides. Loading pages inherit the change automatically.
 
 The extended Tailwind `dark` variant is still required for `dark:` utilities. It activates for an explicit dark theme or for a dark system preference when no theme attribute is present. Required-field marker colors and chart series colors also use `light-dark()`.
 

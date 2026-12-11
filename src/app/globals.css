@@ -77,6 +77,9 @@ label:has(+ input:required):after {
   --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
   --ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
 
+  /* Restore the loading-placeholder tones independently of interaction accents. */
+  --skeleton: light-dark(var(--color-neutral-300), var(--color-neutral-600));
+
   /* Form controls and selected tabs stay distinct from their surrounding surface. */
   --field: light-dark(var(--card), color-mix(in oklab, var(--input) 30%, transparent));
   --field-border: light-dark(oklch(0.82 0 0), var(--input));
@@ -202,6 +205,8 @@ label:has(+ input:required):after {
   --color-ring-hover: var(--ring-hover);
   --color-ring-focus: var(--ring-focus);
   --color-ring-subtle: var(--ring-subtle);
+
+  --color-skeleton: var(--skeleton);
 
   --color-field: var(--field);
   --color-field-border: var(--field-border);
