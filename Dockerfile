@@ -1,5 +1,5 @@
 # First Step - Install Packages in seperate step for caching purposes.
-FROM node:24.22.1-alpine AS package-installer
+FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS package-installer
 WORKDIR /app
 
 COPY package.json .
@@ -10,7 +10,7 @@ RUN corepack enable
 RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm i --frozen-lockfile
 
 # Second Step - Build the application
-FROM node:24.22.1-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS builder
 
 WORKDIR /app
 
