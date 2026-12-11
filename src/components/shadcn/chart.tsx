@@ -5,7 +5,7 @@ import * as RechartsPrimitive from 'recharts'
 import { cn } from '@/lib/Shared/utils'
 
 // Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: '', dark: '.dark' } as const
+const THEMES = { light: '', dark: "html[data-theme='dark']" } as const
 
 export type ChartConfig = {
   [k in string]: {
@@ -67,23 +67,24 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     return null
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
+  const themeCss = (theme: keyof typeof THEMES, prefix: string) => `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color
+    const color = itemConfig.theme?.[theme] || itemConfig.color
     return color ? `  --color-${key}: ${color};` : null
   })
   .join('\n')}
 }
-`,
-          )
-          .join('\n'),
+`
+
+  return (
+    <style
+      dangerouslySetInnerHTML={{
+        __html:
+          Object.entries(THEMES)
+            .map(([theme, prefix]) => themeCss(theme as keyof typeof THEMES, prefix))
+            .join('\n') + `@media (prefers-color-scheme: dark) {${themeCss('dark', ':root:not([data-theme])')}}`,
       }}
     />
   )
@@ -164,16 +165,20 @@ function ChartTooltipContent({
                     ) : (
                       !hideIndicator && (
                         <div
-                          className={cn('shrink-0 rounded-[2px] border-border bg-(--color-bg)', {
-                            'size-2.5': indicator === 'dot',
-                            'w-1': indicator === 'line',
-                            'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
-                            'my-0.5': nestLabel && indicator === 'dashed',
-                          })}
+                          className={cn(
+                            // The series border color is distinct from the theme border token.
+                            'shrink-0 rounded-[2px] border-(--indicator-border) bg-(--color-bg)',
+                            {
+                              'size-2.5': indicator === 'dot',
+                              'w-1': indicator === 'line',
+                              'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
+                              'my-0.5': nestLabel && indicator === 'dashed',
+                            },
+                          )}
                           style={
                             {
                               '--color-bg': indicatorColor,
-                              '--color-border': indicatorColor,
+                              '--indicator-border': indicatorColor,
                             } as React.CSSProperties
                           }
                         />

@@ -26,10 +26,10 @@ function RippleButton({
   children,
   onClick,
   className,
-  variant,
+  variant = 'default',
   intent,
   asChild,
-  size,
+  size = 'default',
   scale = 10,
   transition = { duration: 0.6, ease: 'easeOut' },
   rippleClassname,
@@ -74,24 +74,23 @@ function RippleButton({
   React.useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement)
 
   if (asChild && React.isValidElement(children)) {
-    const child = children as React.ReactElement<HTMLButtonElement>
+    const child = children as React.ReactElement<RippleButtonProps & { [key: `data-${string}`]: unknown }>
 
     const mergedClassName = cn(buttonVariants({ variant, intent, size }), 'relative overflow-hidden', child.props.className, className)
 
     const handleChildClick = (event: React.MouseEvent<HTMLElement>) => {
       createRipple(event as Any)
       if (onClick) onClick(event as Any)
-      if (typeof child.props.onclick === 'function') {
-        child.props.onclick(event as Any)
+      if (typeof child.props.onClick === 'function') {
+        child.props.onClick(event as Any)
       }
     }
 
-    return React.cloneElement(
+    return React.cloneElement<RippleButtonProps & { [key: `data-${string}`]: unknown }>(
       child,
 
       {
         ...props,
-        //@ts-expect-error ref attribute is not part of `HTMLButtonElement` but does exist.
         'ref': (el: Any) => {
           buttonRef.current = el
           if (typeof ref === 'function') (ref as (instance: Any) => void)(el)
@@ -100,6 +99,8 @@ function RippleButton({
         'onClick': handleChildClick,
         'className': mergedClassName,
         'data-slot': 'ripple-button',
+        'data-variant': variant,
+        'data-size': size,
       },
       <>
         {isLoading && <LoaderCircleIcon className='size-4 animate-spin' />}
@@ -119,7 +120,14 @@ function RippleButton({
   }
 
   return (
-    <motion.button ref={buttonRef as Any} data-slot='ripple-button' onClick={handleClick} className={cn(buttonVariants({ variant, intent, size }), 'relative overflow-hidden', className)} {...props}>
+    <motion.button
+      ref={buttonRef as Any}
+      data-slot='ripple-button'
+      data-variant={variant}
+      data-size={size}
+      onClick={handleClick}
+      className={cn(buttonVariants({ variant, intent, size }), 'relative overflow-hidden', className)}
+      {...props}>
       {isLoading ? <LoaderCircleIcon className='size-4 animate-spin' /> : null}
       {children}
       {ripples.map((ripple) => (
