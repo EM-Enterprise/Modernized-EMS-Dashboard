@@ -243,6 +243,8 @@ export default {
     draftInvoice: 'Rechnung parken',
     createCustomer: 'Kunde in Hellocash anlegen',
     parkInvoice: 'Rechnung parken',
+    deleteParkedInvoice: 'Geparkte Rechnung {name} löschen',
+    deleteParkedInvoiceFailed: 'Die geparkte Rechnung konnte nicht gelöscht werden. Bitte aktualisiere den Status vor einem erneuten Versuch.',
     refreshStatus: 'Aktualisieren',
     createCustomer_card_label: 'Hellocash Kunde',
     parkInvoice_card_label: 'Rechnung geparkt',
@@ -289,6 +291,27 @@ export default {
       alreadyRegistered: 'Bereits in HelloCash registriert'
     },
     refreshing: 'Wird aktualisiert…',
-    registerRefreshFailed: 'Der HelloCash-Status konnte nicht aktualisiert werden.'
+    registerRefreshFailed: 'Der HelloCash-Status konnte nicht aktualisiert werden.',
+    invoiceDialog: {
+      title: 'Rechnung parken',
+      description: 'Prüfen Sie die Produktzuordnungen zu helloCash. Preise, Rabatte, Versand und Gebühren werden aus der Bestellung übernommen. Manuelle Zuordnungen gelten für diese Rechnung.',
+      loading: 'Produkte werden geladen',
+      mapped: 'Zugeordnet',
+      unmapped: 'Nicht zugeordnet',
+      selectProduct: 'helloCash-Produkt für {name}',
+      noLink: 'Kein Produkt zugeordnet',
+      confirmUnmapped: '{count} nicht zugeordnete Produkte als Rechnungspositionen ohne helloCash-Artikelverknüpfung übernehmen.',
+      empty: 'Diese Bestellung enthält keine Produkte zum Parken.',
+      loadFailed: 'Produkte konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
+      invalid: 'Die Bestellung oder Produktauswahl ist nicht mehr gültig oder ihre Beträge können nicht abgebildet werden. Öffnen Sie den Dialog erneut, um die aktuelle Bestellung zu prüfen.',
+      duplicate: 'Für diese Bestellung existiert bereits eine geparkte Rechnung. Aktualisieren Sie den Bestellstatus.',
+      lookupFailed: 'Vorhandene geparkte Rechnungen konnten nicht geprüft werden. Bitte versuchen Sie es erneut.',
+      failed: 'Die Rechnungserstellung konnte nicht bestätigt werden. Prüfen Sie helloCash und aktualisieren Sie den Bestellstatus, bevor Sie es erneut versuchen, um Duplikate zu vermeiden.',
+      success: 'Rechnung in helloCash geparkt.',
+      cancel: 'Abbrechen',
+      retry: 'Erneut versuchen',
+      submit: 'Rechnung parken',
+      submitting: 'Rechnung wird geparkt…'
+    }
   }
 } as const

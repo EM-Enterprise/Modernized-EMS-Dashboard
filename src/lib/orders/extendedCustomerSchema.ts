@@ -26,7 +26,8 @@ export function getExtendedCustomerSchema(t: Translator) {
       .string({ error: t('schemas.Customer.text', { field: label }) })
       .trim()
       .max(customerFieldLimits[field], { error: t('schemas.Customer.maxLength', { field: label, count: customerFieldLimits[field] }) })
-    return required ? schema.min(1, { error: t('schemas.Customer.required', { field: label }) }) : schema
+
+    return required ? schema.min(1, { error: t('schemas.Customer.required', { field: label }) }).transform((s) => (s.length === 0 ? null : s)) : schema.transform((s) => (s.length === 0 ? null : s))
   }
 
   return CreateCustomerSchema.pick({
@@ -122,6 +123,6 @@ export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' |
   }
 }
 
-export function sameCustomerAddress(a: CustomerDraft, b: CustomerDraft) {
+export function sameCustomerAddress(a: z.infer<ReturnType<typeof getExtendedCustomerSchema>>, b: z.infer<ReturnType<typeof getExtendedCustomerSchema>>) {
   return (Object.keys(a) as (keyof CustomerDraft)[]).every((key) => (a[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase() === (b[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase())
 }

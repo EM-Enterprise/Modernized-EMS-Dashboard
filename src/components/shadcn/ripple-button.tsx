@@ -27,6 +27,7 @@ function RippleButton({
   onClick,
   className,
   variant,
+  intent,
   asChild,
   size,
   scale = 10,
@@ -75,7 +76,7 @@ function RippleButton({
   if (asChild && React.isValidElement(children)) {
     const child = children as React.ReactElement<HTMLButtonElement>
 
-    const mergedClassName = cn(buttonVariants({ variant, size }), 'relative overflow-hidden', child.props.className, className)
+    const mergedClassName = cn(buttonVariants({ variant, intent, size }), 'relative overflow-hidden', child.props.className, className)
 
     const handleChildClick = (event: React.MouseEvent<HTMLElement>) => {
       createRipple(event as Any)
@@ -87,7 +88,7 @@ function RippleButton({
 
     return React.cloneElement(
       child,
-       
+
       {
         ...props,
         //@ts-expect-error ref attribute is not part of `HTMLButtonElement` but does exist.
@@ -118,7 +119,7 @@ function RippleButton({
   }
 
   return (
-    <motion.button ref={buttonRef as Any} data-slot='ripple-button' onClick={handleClick} className={cn(buttonVariants({ variant, size }), 'relative overflow-hidden', className)} {...props}>
+    <motion.button ref={buttonRef as Any} data-slot='ripple-button' onClick={handleClick} className={cn(buttonVariants({ variant, intent, size }), 'relative overflow-hidden', className)} {...props}>
       {isLoading ? <LoaderCircleIcon className='size-4 animate-spin' /> : null}
       {children}
       {ripples.map((ripple) => (

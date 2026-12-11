@@ -5,7 +5,7 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { cn } from '@/lib/Shared/utils'
 import { RippleButton } from '@/src/components/shadcn/ripple-button'
 
-const buttonVariants = cva(
+const buttonStyles = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:hover:cursor-pointer disabled:opacity-50 disabled:hover:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -16,10 +16,6 @@ const buttonVariants = cva(
           'enabled:active:scale-[101%] enabled:active:bg-neutral-600/95!',
           'dark:bg-black dark:text-neutral-200 dark:shadow-neutral-800 dark:ring-neutral-600 dark:enabled:hover:bg-neutral-900 dark:enabled:active:bg-neutral-700!',
         ),
-        destructive:
-          'bg-destructive text-white shadow-xs focus-visible:ring-destructive/20 enabled:hover:bg-destructive/80 enabled:active:bg-destructive/90! dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
-        success: 'bg-success text-white shadow-xs focus-visible:ring-success/20 enabled:hover:bg-success/80 enabled:active:bg-success/90! dark:bg-success/60 dark:focus-visible:ring-success/40',
-        warning: 'bg-warning text-white shadow-xs focus-visible:ring-warning/20 enabled:hover:bg-warning/80 enabled:active:bg-warning/90! dark:bg-warning/60 dark:focus-visible:ring-warning/40',
         outline:
           'bg-transparent text-secondary-foreground shadow-xs ring-1 ring-input-ring enabled:hover:bg-secondary/80 disabled:ring-neutral-300 dark:text-neutral-200 dark:ring-input-ring dark:enabled:hover:bg-neutral-700 dark:disabled:ring-neutral-500',
         secondary: 'bg-secondary text-secondary-foreground shadow-xs enabled:hover:bg-secondary/80',
@@ -37,6 +33,12 @@ const buttonVariants = cva(
           'aria-invalid:border-destructive aria-invalid:ring-destructive/20 enabled:aria-invalid:hover:border-destructive dark:aria-invalid:ring-destructive/40',
         ),
       },
+      intent: {
+        default: '',
+        destructive: '[--button-intent:var(--destructive)]',
+        success: '[--button-intent:var(--success)]',
+        warning: '[--button-intent:var(--warning)]',
+      },
       size: {
         'default': 'h-9 px-4 py-2 has-[>svg]:px-3',
         'sm': 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
@@ -47,12 +49,54 @@ const buttonVariants = cva(
         'icon-lg': 'size-9',
       },
     },
+    compoundVariants: [
+      {
+        intent: ['destructive', 'success', 'warning'],
+        className:
+          'text-(--button-intent) focus-visible:border-(--button-intent) focus-visible:ring-(--button-intent)/20 enabled:hover:text-(--button-intent) enabled:active:ring-(--button-intent) dark:text-(--button-intent) dark:focus-visible:ring-(--button-intent)/40 dark:enabled:hover:text-(--button-intent) dark:enabled:active:ring-(--button-intent)',
+      },
+      {
+        variant: 'primary',
+        intent: ['destructive', 'success', 'warning'],
+        className:
+          'bg-(--button-intent) text-white shadow-none ring-(--button-intent) enabled:hover:bg-(--button-intent)/80 enabled:hover:text-white enabled:active:bg-(--button-intent)/90! dark:bg-(--button-intent)/60 dark:text-white dark:ring-(--button-intent) dark:enabled:hover:bg-(--button-intent)/80 dark:enabled:hover:text-white dark:enabled:active:bg-(--button-intent)/90!',
+      },
+      {
+        variant: ['ghost', 'outline', 'base', 'input'],
+        intent: ['destructive', 'success', 'warning'],
+        className:
+          'bg-transparent enabled:hover:bg-(--button-intent)/10 enabled:active:bg-(--button-intent)/20 dark:bg-transparent dark:enabled:hover:bg-(--button-intent)/20 dark:enabled:active:bg-(--button-intent)/30',
+      },
+      {
+        variant: 'outline',
+        intent: ['destructive', 'success', 'warning'],
+        className: 'ring-(--button-intent)/50 dark:ring-(--button-intent)/50',
+      },
+      {
+        variant: ['base', 'input'],
+        intent: ['destructive', 'success', 'warning'],
+        className:
+          'border-(--button-intent)/50 enabled:hover:border-(--button-intent) enabled:focus-visible:border-(--button-intent) enabled:focus-visible:ring-(--button-intent)/20 enabled:active:border-(--button-intent) dark:enabled:hover:border-(--button-intent)',
+      },
+      {
+        variant: 'secondary',
+        intent: ['destructive', 'success', 'warning'],
+        className:
+          'bg-(--button-intent)/10 enabled:hover:bg-(--button-intent)/20 enabled:active:bg-(--button-intent)/30 dark:bg-(--button-intent)/20 dark:enabled:hover:bg-(--button-intent)/30 dark:enabled:active:bg-(--button-intent)/40',
+      },
+    ],
     defaultVariants: {
       variant: 'primary',
+      intent: 'default',
       size: 'default',
     },
   },
 )
+
+// Resolve conflicts after compound variants so intent styles override neutral states.
+function buttonVariants(...args: Parameters<typeof buttonStyles>) {
+  return cn(buttonStyles(...args))
+}
 
 export type SimpleButtonProps = Omit<React.ComponentProps<'button'>, 'onAnimationStart' | 'onDrag' | 'onDragEnd' | 'onDragStart' | 'style'> &
   VariantProps<typeof buttonVariants> & {
@@ -60,12 +104,12 @@ export type SimpleButtonProps = Omit<React.ComponentProps<'button'>, 'onAnimatio
     asChild?: boolean
   }
 
-function Button({ className, variant, size, isLoading, children, asChild, ...props }: SimpleButtonProps) {
+function Button({ className, variant, intent, size, isLoading, children, asChild, ...props }: SimpleButtonProps) {
   const LoadingIndicator = <LoaderCircleIcon className='size-4 animate-spin' />
   const Comp = asChild ? Slot : 'button'
 
   return (
-    <Comp data-slot='button' className={cn(buttonVariants({ variant, size, className }))} {...props}>
+    <Comp data-slot='button' className={cn(buttonVariants({ variant, intent, size, className }))} {...props}>
       {isLoading ? LoadingIndicator : null}
       <Slottable>{children}</Slottable>
     </Comp>
