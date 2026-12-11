@@ -76,6 +76,12 @@ label:has(+ input:required):after {
   --border: light-dark(oklch(0.87 0 0), oklch(1 0 0 / 14%));
   --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
   --ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+
+  /* Secondary controls have their own surface and border on every page. */
+  --button-secondary: light-dark(var(--card), color-mix(in oklab, var(--input) 30%, transparent));
+  --button-secondary-border: light-dark(oklch(0.82 0 0), var(--input));
+  --button-secondary-hover: light-dark(var(--accent), color-mix(in oklab, var(--input) 50%, transparent));
+
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -180,6 +186,10 @@ label:has(+ input:required):after {
 
   --color-background-z-1: var(--background-z-1);
   --color-ring-z-1: var(--ring-z-1);
+
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-border: var(--button-secondary-border);
+  --color-button-secondary-hover: var(--button-secondary-hover);
 
   --color-ring: var(--ring);
   --color-ring-hover: var(--ring-hover);

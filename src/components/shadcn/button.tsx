@@ -5,6 +5,12 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { cn } from '@/lib/Shared/utils'
 import { RippleButton } from '@/src/components/shadcn/ripple-button'
 
+const outlineButtonStyles = 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50'
+
+// Retain dark utility precedence for consumers with light-only class overrides.
+const secondaryButtonStyles =
+  'border border-button-secondary-border bg-button-secondary text-foreground shadow-xs hover:bg-button-secondary-hover hover:text-accent-foreground dark:border-button-secondary-border dark:bg-button-secondary dark:hover:bg-button-secondary-hover'
+
 const buttonStyles = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -12,15 +18,15 @@ const buttonStyles = cva(
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         destructive: 'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
-        outline: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        outline: outlineButtonStyles,
+        secondary: secondaryButtonStyles,
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
 
         // Compatibility aliases retain the existing application API.
         primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        base: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
-        input: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        base: outlineButtonStyles,
+        input: outlineButtonStyles,
       },
       intent: {
         default: '',
@@ -60,7 +66,7 @@ const buttonStyles = cva(
         className: 'bg-transparent hover:bg-(--button-intent)/10 dark:bg-transparent dark:hover:bg-(--button-intent)/20',
       },
       {
-        variant: ['outline', 'base', 'input'],
+        variant: ['outline', 'base', 'input', 'secondary'],
         intent: ['destructive', 'success', 'warning'],
         className: 'border-(--button-intent)/50 dark:border-(--button-intent)/50',
       },

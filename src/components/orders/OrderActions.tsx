@@ -10,7 +10,7 @@ export function OrderActionButton({
   action,
   primary = false,
   fullWidth = false,
-  variant = 'outline',
+  variant = 'secondary',
   intent,
 }: {
   action: Action
@@ -49,7 +49,7 @@ export function OrderActionsMenu({ actions }: { actions: Actions }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type='button' variant='outline' size='sm'>
+        <Button type='button' variant='secondary' size='sm'>
           {t('menu')}
           <ChevronDown aria-hidden='true' />
         </Button>
