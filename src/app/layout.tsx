@@ -19,7 +19,7 @@ export default async function RootLayout({
 
   return (
     <html lang='en' data-theme={theme}>
-      <body className={`antialiased scheme-light dark:scheme-dark`}>
+      <body className='antialiased'>
         <RootProviders defaultTheme={theme}>{children}</RootProviders>
       </body>
     </html>

@@ -18,7 +18,7 @@ All 27 component files were reviewed. Existing individual Radix package imports,
 | Alert dialog                  | `onInteractionOutside` remains supported. Size attributes support the upstream dialog styles.                                                                                                                                                                                                                 |
 | Form                          | Existing field-ID fallback and error metadata are retained.                                                                                                                                                                                                                                                   |
 | Toggle                        | The additional `xs` size remains available.                                                                                                                                                                                                                                                                   |
-| Chart                         | Per-series colors and light/dark configuration remain supported. Selectors follow this application's `data-theme` convention, including system dark mode before an explicit preference is set. Dashed indicators use their series border color.                                                               |
+| Chart                         | Per-series colors and light/dark configuration remain supported. Theme-specific series colors use `light-dark()` and inherit the root color scheme, including system preference before an explicit theme is set. Dashed indicators use their series border color.                                             |
 
 Form, label, progress, skeleton, and toggle-group already had matching standard visual styles and did not need changes. The shared Dialog used by CommandDialog was also aligned with the upstream dialog styles while retaining its `onClose` callback.
 
@@ -28,13 +28,17 @@ Core tokens in `src/app/globals.css` start from the official Neutral theme, incl
 
 The light-mode sidebar uses a white navigation surface and a stronger divider against the soft gray main canvas. The desktop and mobile menubars use a separate `--menubar` surface: soft gray in light mode (`oklch(0.94 0 0)`) with a bottom border, and the previous neutral-900 color in dark mode. Desktop and mobile navigation consume the sidebar tokens; the dark sidebar keeps its previous neutral-800 appearance.
 
-Application-specific tokens remain available. Explicit `data-theme` values take precedence over the complete system dark-mode fallback.
+Application-specific tokens remain available. Each theme color is declared once in `:root`, with its light and dark values adjacent in `light-dark(light, dark)`. Values shared by both themes remain ordinary declarations. The root `color-scheme: light dark` follows the system preference; explicit `data-theme="light"` or `data-theme="dark"` selects one scheme. The body inherits that scheme, including native form controls and scrollbars. There is no duplicated dark palette or palette media-query fallback.
+
+The extended Tailwind `dark` variant is still required for `dark:` utilities. It activates for an explicit dark theme or for a dark system preference when no theme attribute is present. Required-field marker colors and chart series colors also use `light-dark()`.
 
 Use semantic surface/foreground pairs such as `bg-primary text-primary-foreground`. Keep additional behavior separate from the baseline style definitions where possible, and compare upstream changes before overwriting local files.
 
 Page-level `className` overrides and custom components outside this directory can still change the final appearance. In particular, the custom shared form Select and OrdersTable header still define their own visual overrides.
 
 ## Validation
+
+The `light-dark()` migration was checked in a browser against the previous stylesheet: all 70 color tokens rendered identically across six combinations of explicit light/dark/no preference and system light/dark. Native system colors, root/body/input color-scheme inheritance, `dark:` utility activation, and themed, constant, and token-based chart colors were also verified.
 
 A temporary browser gallery verified explicit light/dark themes, system dark mode, explicit light mode on a dark system, and chart theme selection. Primary, secondary, success, and warning button text pairs exceeded 4.5:1 contrast in those checks. This is a targeted check, not an accessibility audit of all components and states.
 
