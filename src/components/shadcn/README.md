@@ -24,7 +24,11 @@ Form, label, progress, skeleton, and toggle-group already had matching standard 
 
 ## Theme and future changes
 
-Core tokens in `src/app/globals.css` follow the official Neutral theme, including its monochrome chart palette. Application-specific tokens remain available. Explicit `data-theme` values take precedence over the complete system dark-mode fallback.
+Core tokens in `src/app/globals.css` start from the official Neutral theme, including its monochrome chart palette. The application uses a soft gray light-mode canvas (`--background: oklch(0.97 0 0)`) with white cards, the previous charcoal dark-mode canvas (`--background: #1d1d1d`) with lighter cards (`--card: oklch(0.29 0 0)`), stronger section borders in both modes, and darker light-mode secondary text (`--muted-foreground: oklch(0.52 0 0)`). These theme adjustments improve surface separation while leaving the standard component classes intact. The main content panel uses `bg-background`, and order-detail cards use their default opaque `bg-card` surface and shadow rather than a translucent background override.
+
+The light-mode sidebar uses a white navigation surface and a stronger divider against the soft gray main canvas. The desktop and mobile menubars use a separate `--menubar` surface: soft gray in light mode (`oklch(0.94 0 0)`) with a bottom border, and the previous neutral-900 color in dark mode. Desktop and mobile navigation consume the sidebar tokens; the dark sidebar keeps its previous neutral-800 appearance.
+
+Application-specific tokens remain available. Explicit `data-theme` values take precedence over the complete system dark-mode fallback.
 
 Use semantic surface/foreground pairs such as `bg-primary text-primary-foreground`. Keep additional behavior separate from the baseline style definitions where possible, and compare upstream changes before overwriting local files.
 

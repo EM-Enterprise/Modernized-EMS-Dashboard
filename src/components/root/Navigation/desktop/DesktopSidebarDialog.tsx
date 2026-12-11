@@ -9,7 +9,7 @@ export default function DesktopSidebarDialog({ children, visibilityBreakpoints }
 
   return (
     <motion.div
-      className={tw('flex min-h-full max-w-[300px] flex-shrink-0 bg-neutral-100 px-2 py-2 md:flex-col dark:bg-neutral-800', visibilityBreakpoints)}
+      className={tw('flex min-h-full max-w-[300px] flex-shrink-0 bg-sidebar px-2 py-2 text-sidebar-foreground md:flex-col', visibilityBreakpoints)}
       initial={{ width: !isPinned ? '60px' : '300px' }}
       animate={{
         width: !isPinned ? (isOpen ? '300px' : '60px') : '300px',
