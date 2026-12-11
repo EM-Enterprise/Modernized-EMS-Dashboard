@@ -11,15 +11,17 @@ export function OrderActionButton({
   primary = false,
   fullWidth = false,
   variant = 'outline',
+  intent,
 }: {
   action: Action
   primary?: boolean
   fullWidth?: boolean
   variant?: SimpleButtonProps['variant']
+  intent?: SimpleButtonProps['intent']
 }) {
   const Icon = action.icon
   return (
-    <Button type='button' variant={primary ? 'primary' : variant} size='sm' className={fullWidth ? 'w-full' : undefined} onClick={action.onClick} disabled={action.disabled}>
+    <Button type='button' variant={primary ? 'primary' : variant} intent={intent} size='sm' className={fullWidth ? 'w-full' : undefined} onClick={action.onClick} disabled={action.disabled}>
       <Icon aria-hidden='true' />
       {action.label}
     </Button>
