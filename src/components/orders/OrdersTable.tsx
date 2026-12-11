@@ -36,7 +36,7 @@ function Filter({
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger size='sm' className='max-w-64 rounded-full bg-transparent text-muted-foreground' aria-label={label}>
+      <SelectTrigger size='sm' className='max-w-64 rounded-full text-muted-foreground' aria-label={label}>
         <Icon aria-hidden='true' className='size-3.5' />
         <SelectValue />
       </SelectTrigger>
@@ -296,7 +296,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant='outline' size='icon' aria-label={t('columns')}>
+                <Button variant='secondary' size='icon' aria-label={t('columns')}>
                   <SlidersHorizontal aria-hidden='true' />
                 </Button>
               </DropdownMenuTrigger>
