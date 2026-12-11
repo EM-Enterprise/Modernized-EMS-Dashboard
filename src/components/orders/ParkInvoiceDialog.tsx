@@ -80,7 +80,12 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className='space-y-4'>
-          {loading && <p role='status'>{t('loading')}</p>}
+          {loading && (
+            <div className='flex h-16 items-center justify-center gap-3 text-sm text-muted-foreground'>
+              <div className='size-5 animate-spin rounded-full border-2 border-neutral-600 border-t-transparent dark:border-neutral-400 dark:border-t-transparent'></div>
+              <p role='status'>{t('loading')}...</p>
+            </div>
+          )}
           {data && (
             <ul className='space-y-3'>
               {data.orderItems.map((item) => {

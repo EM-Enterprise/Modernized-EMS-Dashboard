@@ -294,7 +294,7 @@ export default {
     invoiceDialog: {
       title: 'Park invoice',
       description: 'Review the product links to helloCash. Prices, discounts, shipping and fees are taken from the order. Manual links apply to this invoice.',
-      loading: 'Loading helloCash products…',
+      loading: 'Loading products',
       mapped: 'Linked',
       unmapped: 'Not linked',
       selectProduct: 'helloCash product for {name}',

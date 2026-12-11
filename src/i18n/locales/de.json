@@ -293,7 +293,7 @@
     "invoiceDialog": {
       "title": "Rechnung parken",
       "description": "Prüfen Sie die Produktzuordnungen zu helloCash. Preise, Rabatte, Versand und Gebühren werden aus der Bestellung übernommen. Manuelle Zuordnungen gelten für diese Rechnung.",
-      "loading": "helloCash-Produkte werden geladen…",
+      "loading": "Produkte werden geladen",
       "mapped": "Zugeordnet",
       "unmapped": "Nicht zugeordnet",
       "selectProduct": "helloCash-Produkt für {name}",
