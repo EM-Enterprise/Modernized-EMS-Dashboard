@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { CheckIcon, XIcon } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Badge } from '@/src/components/shadcn/badge'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
@@ -8,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/Shared/Dialog'
 import { useScopedI18n } from '@/src/i18n/client-localization'
 import { loadInvoiceMappings, parkInvoiceAction } from '@/src/lib/orders/parkInvoiceAction'
+import { cn } from '@/src/lib/Shared/utils'
 
 export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { orderId: number; onClose: () => void; onCreated: () => void }) {
   const t = useScopedI18n('OrderActions.invoiceDialog')
@@ -83,40 +85,53 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
             <ul className='space-y-3'>
               {data.orderItems.map((item) => {
                 const hellocashArticleId = data.mappings.find((mapping) => mapping?.woocommerce_product_id === item.id)?.hellocash_article_id
+                const isMapped = !!hellocashArticleId
                 return (
                   <li key={item.id} className='space-y-2 rounded-md border p-3'>
                     <div className='flex flex-wrap items-center justify-between gap-2'>
                       <span className='text-sm font-medium'>
                         {item.quantity} × {item.name}
                       </span>
-                      <Badge variant={!hellocashArticleId ? 'destructive' : 'secondary'}>{t(!hellocashArticleId ? 'unmapped' : 'mapped')}</Badge>
+
+                      <Badge
+                        variant='outline'
+                        tabIndex={0}
+                        className={cn(
+                          'gap-1.5',
+                          isMapped ? 'border-success/30 bg-success/10 text-success-700 dark:text-success-300' : 'border-destructive/30 bg-destructive/5 text-destructive-700 dark:text-destructive-300',
+                        )}>
+                        {isMapped ? <CheckIcon /> : <XIcon />}
+                        {t(!isMapped ? 'unmapped' : 'mapped')}
+                      </Badge>
                     </div>
                     {item.sku && <p className='text-xs text-muted-foreground'>SKU: {item.sku}</p>}
-                    <Select
-                      value={!hellocashArticleId ? 'none' : String(hellocashArticleId)}
-                      disabled={submitting || uncertain}
-                      onValueChange={(value) => {
-                        setData({
-                          ...data,
-                          mappings: data.mappings.map((mapping) =>
-                            mapping?.woocommerce_product_id === item.id ? { ...mapping, hellocash_article_id: value === 'none' ? undefined : Number(value) } : mapping,
-                          ),
-                        })
-                        setAllowUnmapped(false)
-                        setError('')
-                      }}>
-                      <SelectTrigger aria-label={t('selectProduct', { name: item.name })} className='w-full'>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value='none'>{t('noLink')}</SelectItem>
-                        {data.articles.map((product) => (
-                          <SelectItem key={product.id} value={String(product.id)}>
-                            {product.name} {product.code ? `(${product.code})` : `#${product.id}`}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    {!isMapped && (
+                      <Select
+                        value={!hellocashArticleId ? 'none' : String(hellocashArticleId)}
+                        disabled={submitting || uncertain}
+                        onValueChange={(value) => {
+                          setData({
+                            ...data,
+                            mappings: data.mappings.map((mapping) =>
+                              mapping?.woocommerce_product_id === item.id ? { ...mapping, hellocash_article_id: value === 'none' ? undefined : Number(value) } : mapping,
+                            ),
+                          })
+                          setAllowUnmapped(false)
+                          setError('')
+                        }}>
+                        <SelectTrigger aria-label={t('selectProduct', { name: item.name })} className='w-full'>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='none'>{t('noLink')}</SelectItem>
+                          {data.articles.map((product) => (
+                            <SelectItem key={product.id} value={String(product.id)}>
+                              {product.name} {product.code ? `(${product.code})` : `#${product.id}`}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
                   </li>
                 )
               })}
