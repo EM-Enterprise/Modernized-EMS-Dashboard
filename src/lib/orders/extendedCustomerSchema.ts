@@ -123,6 +123,6 @@ export function buildCreateCustomer(order: OrderDetailsData, source: 'billing' |
   }
 }
 
-export function sameCustomerAddress(a: CustomerDraft, b: CustomerDraft) {
+export function sameCustomerAddress(a: z.infer<ReturnType<typeof getExtendedCustomerSchema>>, b: z.infer<ReturnType<typeof getExtendedCustomerSchema>>) {
   return (Object.keys(a) as (keyof CustomerDraft)[]).every((key) => (a[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase() === (b[key] ?? '').trim().replace(/\s+/g, ' ').toLowerCase())
 }
