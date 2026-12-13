@@ -108,6 +108,52 @@ label:has(+ input:required):after {
   --sidebar-border: light-dark(oklch(0.82 0 0), oklch(1 0 0 / 10%));
   --sidebar-ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
 
+  /* Soft badge palettes: background, text, optional border, and link hover. */
+  --badge-neutral: light-dark(color-mix(in oklab, var(--color-neutral-200) 50%, var(--color-background)), color-mix(in oklab, var(--color-neutral-500) 35%, var(--color-background)));
+  --badge-neutral-foreground: light-dark(var(--color-neutral-700), color-mix(in oklab, var(--color-neutral-200) 80%, var(--color-background)));
+  --badge-neutral-border: light-dark(var(--color-neutral-300), var(--color-neutral-600));
+  --badge-neutral-hover: light-dark(color-mix(in oklab, var(--color-neutral-300) 55%, var(--color-background)), color-mix(in oklab, var(--color-neutral-500) 50%, var(--color-background)));
+
+  --badge-blue: light-dark(var(--color-blue-50), var(--color-blue-950));
+  --badge-blue-foreground: light-dark(var(--color-blue-700), var(--color-blue-300));
+  --badge-blue-border: light-dark(var(--color-blue-200), color-mix(in oklab, var(--color-blue-400) 30%, transparent));
+  --badge-blue-hover: light-dark(var(--color-blue-100), var(--color-blue-900));
+
+  --badge-green: light-dark(color-mix(in oklab, var(--color-success-300), 92% var(--color-background)), color-mix(in oklab, var(--color-success), 75% var(--color-background)));
+  --badge-green-foreground: light-dark(var(--color-green-700), var(--color-green-300));
+  --badge-green-border: light-dark(color-mix(in oklab, var(--color-success), 70% transparent), color-mix(in oklab, var(--color-success), 70% transparent));
+  --badge-green-hover: light-dark(color-mix(in oklab, var(--color-success-300), 80% var(--color-background)), color-mix(in oklab, var(--color-success-500), 50% var(--color-background)));
+
+  --badge-red: light-dark(color-mix(in oklab, var(--color-destructive), 95% transparent), color-mix(in oklab, var(--color-destructive), 95% transparent));
+  --badge-red-foreground: light-dark(color-mix(in oklab, var(--color-destructive-500), 0% transparent), var(--color-destructive));
+  --badge-red-border: light-dark(var(--color-red-200), color-mix(in oklab, var(--color-red-400) 30%, transparent));
+  --badge-red-hover: light-dark(var(--color-red-100), var(--color-red-900));
+
+  --badge-sky: light-dark(var(--color-sky-50), color-mix(in oklab, var(--color-sky-800) 40%, var(--color-background)));
+  --badge-sky-foreground: light-dark(var(--color-sky-700), var(--color-sky-300));
+  --badge-sky-border: light-dark(var(--color-sky-200), color-mix(in oklab, var(--color-sky-400) 30%, transparent));
+  --badge-sky-hover: light-dark(oklch(94.1% 0.026 236.824), color-mix(in oklab, var(--color-sky-800) 90%, var(--color-background)));
+
+  --badge-amber: light-dark(color-mix(in oklab, var(--color-amber-200) 35%, var(--color-background)), color-mix(in oklab, var(--color-amber-500) 25%, var(--color-background)));
+  --badge-amber-foreground: light-dark(var(--color-amber-700), var(--color-amber-400));
+  --badge-amber-border: light-dark(color-mix(in oklab, var(--color-amber-500) 40%, var(--color-background)), color-mix(in oklab, var(--color-amber-400) 30%, transparent));
+  --badge-amber-hover: light-dark(var(--color-amber-100), color-mix(in oklab, var(--color-amber-800) 60%, var(--color-background)));
+
+  --badge-purple: light-dark(var(--color-purple-50), color-mix(in oklab, var(--color-purple-700) 30%, var(--color-background)));
+  --badge-purple-foreground: light-dark(var(--color-purple-700), var(--color-purple-300));
+  --badge-purple-border: light-dark(var(--color-purple-200), color-mix(in oklab, var(--color-purple-400) 30%, transparent));
+  --badge-purple-hover: light-dark(var(--color-purple-100), color-mix(in oklab, var(--color-purple-700) 55%, var(--color-background)));
+
+  --badge-cyan: light-dark(var(--color-cyan-50), color-mix(in oklab, var(--color-cyan-700) 35%, var(--color-background)));
+  --badge-cyan-foreground: light-dark(var(--color-cyan-700), var(--color-cyan-400));
+  --badge-cyan-border: light-dark(var(--color-cyan-200), color-mix(in oklab, var(--color-cyan-400) 30%, transparent));
+  --badge-cyan-hover: light-dark(var(--color-cyan-100), color-mix(in oklab, var(--color-cyan-700) 65%, var(--color-background)));
+
+  --badge-orange: light-dark(var(--color-orange-100), color-mix(in oklab, var(--color-orange-400) 30%, var(--color-background)));
+  --badge-orange-foreground: light-dark(var(--color-orange-700), var(--color-orange-300));
+  --badge-orange-border: light-dark(var(--color-orange-200), color-mix(in oklab, var(--color-orange-400) 50%, transparent));
+  --badge-orange-hover: light-dark(color-mix(in oklab, var(--color-orange-200) 60%, var(--color-background)), color-mix(in oklab, var(--color-orange-400) 35%, transparent));
+
   /* Application extensions retained for existing consumers. */
   --background-z-1: light-dark(var(--color-neutral-200), var(--color-neutral-800));
   --ring-z-1: var(--color-neutral-700);

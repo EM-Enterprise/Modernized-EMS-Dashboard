@@ -22,6 +22,21 @@ All 27 component files were reviewed. Existing individual Radix package imports,
 
 Form, label, progress, and toggle-group already had matching standard visual styles and did not need changes. Skeleton keeps its original structure and animation with the dedicated theme color described below. The shared Dialog used by CommandDialog was also aligned with the upstream dialog styles while retaining its `onClose` callback.
 
+## Badge variants and tones
+
+The existing `default`, `secondary`, `destructive`, `outline`, `ghost`, and `link` variants keep their original appearance. Colored badges use two additional appearances:
+
+```tsx
+<Badge variant='soft' tone='blue'>Blue</Badge>
+<Badge variant='soft-outline' tone='green'>Paid</Badge>
+```
+
+`soft` follows the shadcn custom-color example: a pale tint with darker text in light mode, and a deep tint with lighter text in dark mode. `soft-outline` adds the subtle colored border used by application status badges. Both use the same palette. The typed `tone` prop supports `neutral`, `blue`, `green`, `sky`, `purple`, `red` and `amber`, with `neutral` as the default. Tone affects only the two soft appearances; existing variants continue to use their existing tokens.
+
+Each palette is defined once in `src/app/globals.css` with paired `light-dark()` background, foreground, border, and link-hover values. Colors from the documentation use their 50/700 light-mode and 950/300 dark-mode pairs. Neutral uses 100/700 and 800/300. Hover fills apply to linked badges, preserving the existing `asChild` behavior; static status labels do not gain a button-like hover treatment.
+
+Order, customer-registration, invoice-status, and invoice-mapping badges now consume the shared `soft-outline` variants instead of repeating color classes. Existing status labels, color families, icons, dots, tooltip descriptions, keyboard focus, and mapping logic are retained. The status mapping remains in the domain components; the base Badge knows only appearances and color tones. `BadgeProps`, `BadgeTone`, and the conflict-resolved `badgeVariants` helper are exported for typed reuse. Explicit class overrides remain supported.
+
 ## Theme and future changes
 
 Core tokens in `src/app/globals.css` start from the official Neutral theme, including its monochrome chart palette. The application uses a soft gray light-mode canvas (`--background: oklch(0.97 0 0)`) with white cards, the previous charcoal dark-mode canvas (`--background: #1d1d1d`) with lighter cards (`--card: oklch(0.29 0 0)`), stronger section borders in both modes, and darker light-mode secondary text (`--muted-foreground: oklch(0.52 0 0)`). These theme adjustments improve surface separation while preserving the standard component structure. The main content panel uses `bg-background`, and order-detail cards use their default opaque `bg-card` surface and shadow rather than a translucent background override.

@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/Shared/Dialog'
 import { useScopedI18n } from '@/src/i18n/client-localization'
 import { loadInvoiceMappings, parkInvoiceAction } from '@/src/lib/orders/parkInvoiceAction'
-import { cn } from '@/src/lib/Shared/utils'
 
 export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { orderId: number; onClose: () => void; onCreated: () => void }) {
   const t = useScopedI18n('OrderActions.invoiceDialog')
@@ -98,13 +97,7 @@ export default function ParkInvoiceDialog({ orderId, onClose, onCreated }: { ord
                         {item.quantity} × {item.name}
                       </span>
 
-                      <Badge
-                        variant='outline'
-                        tabIndex={0}
-                        className={cn(
-                          'gap-1.5',
-                          isMapped ? 'border-success/30 bg-success/10 text-success-700 dark:text-success-300' : 'border-destructive/30 bg-destructive/5 text-destructive-700 dark:text-destructive-300',
-                        )}>
+                      <Badge variant={isMapped ? 'green' : 'red'} tabIndex={0} className='gap-1.5'>
                         {isMapped ? <CheckIcon /> : <XIcon />}
                         {t(!isMapped ? 'unmapped' : 'mapped')}
                       </Badge>
