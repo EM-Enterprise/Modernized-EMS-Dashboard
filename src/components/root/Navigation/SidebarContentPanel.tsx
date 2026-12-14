@@ -4,12 +4,7 @@ export default function SidebarContentPanel({ children, className }: { children?
   return (
     <div className='flex flex-1'>
       <main
-        className={cn(
-          '@container',
-          'px-4 py-5 md:p-8',
-          'flex flex-1 flex-col gap-2 overflow-auto md:rounded-l-2xl md:border md:border-neutral-200 md:bg-gray-100 md:dark:border-neutral-700 md:dark:bg-neutral-900/60',
-          className,
-        )}>
+        className={cn('@container', 'px-4 py-5 md:p-8', 'flex flex-1 flex-col gap-2 overflow-auto bg-background md:rounded-l-2xl md:border md:border-border md:border-l-sidebar-border', className)}>
         {children}
       </main>
     </div>

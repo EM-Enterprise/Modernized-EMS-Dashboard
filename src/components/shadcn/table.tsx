@@ -5,14 +5,14 @@ import { cn } from '@/lib/Shared/utils'
 
 function Table({ className, tableContainerRef, ...props }: React.ComponentProps<'table'> & { tableContainerRef?: React.ComponentProps<'div'>['ref'] }) {
   return (
-    <div data-slot='table-container' className='relative w-full table-fixed overflow-x-auto' ref={tableContainerRef}>
+    <div data-slot='table-container' className='relative w-full overflow-x-auto' ref={tableContainerRef}>
       <table data-slot='table' className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   )
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead data-slot='table-header' className={cn('bg-input [&_tr]:border-b', className)} {...props} />
+  return <thead data-slot='table-header' className={cn('[&_tr]:border-b', className)} {...props} />
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -24,7 +24,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
 }
 
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
-  return <tr data-slot='table-row' className={cn('border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted', className)} {...props} />
+  return <tr data-slot='table-row' className={cn('border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted', className)} {...props} />
 }
 
 function TableHead({ className, ...props }: React.ComponentProps<'th'>) {

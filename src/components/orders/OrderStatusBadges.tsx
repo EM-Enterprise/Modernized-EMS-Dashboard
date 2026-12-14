@@ -8,20 +8,13 @@ import { useScopedI18n } from '@/src/i18n/client-localization'
 import { CustomerRegisteredStatus } from '@/src/lib/orders/(status)/customer/lookupCustomer'
 import { OrderStatus } from '@/src/lib/orders/(status)/getOrderStatus'
 import { ParkedInvoiceStatus } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
-import { cn } from '@/src/lib/Shared/utils'
 
 function StatusBadge({ state, children, description }: { state: CustomerRegisteredStatus['state']; children: ReactNode; description: string }) {
   const Icon = state === 'found' ? Check : state === 'missing' ? XIcon : CircleHelp
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge
-          variant='outline'
-          tabIndex={0}
-          className={cn(
-            'gap-1.5',
-            state === 'found' ? 'border-success/30 bg-success/10 text-success-700 dark:text-success-300' : 'border-destructive/30 bg-destructive/5 text-destructive-700 dark:text-destructive-300',
-          )}>
+        <Badge variant={state === 'found' ? 'green' : 'red'} tabIndex={0} className='gap-1.5'>
           <Icon aria-hidden='true' />
           {children}
         </Badge>

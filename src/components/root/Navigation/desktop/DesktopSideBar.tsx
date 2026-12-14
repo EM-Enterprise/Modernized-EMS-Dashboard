@@ -18,7 +18,7 @@ export const DesktopSidebar = ({ className, children }: { children: React.ReactN
     <div className={tw('h-screen flex-col', className)}>
       <MenuBar />
 
-      <div id='desktop-sidebar-container' className='mx-auto flex w-full flex-1 flex-col overflow-hidden bg-gray-100 md:flex-row dark:bg-neutral-800'>
+      <div id='desktop-sidebar-container' className='mx-auto flex w-full flex-1 flex-col overflow-hidden bg-sidebar md:flex-row'>
         <DesktopSidebarDialog visibilityBreakpoints={className}>
           <RenderSideBarItems />
 
@@ -36,7 +36,7 @@ export const DesktopSidebar = ({ className, children }: { children: React.ReactN
 
 function MenuBar() {
   return (
-    <div className='flex items-center justify-between bg-white px-4 py-3 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-200'>
+    <div className='flex items-center justify-between border-b border-border bg-menubar px-4 py-3 text-neutral-600 dark:border-b-0 dark:text-neutral-200'>
       <div className='flex items-center gap-4'>
         <div className='flex items-center gap-2'>
           <ToggleSidebarButton />

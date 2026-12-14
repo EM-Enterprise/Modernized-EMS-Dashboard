@@ -16,7 +16,7 @@ import PaymentMethodIcon from './PaymentMethodIcon'
 
 function Section({ title, icon: Icon, children, status }: { title: string; icon: typeof Package; children: ReactNode; status?: ReactNode }) {
   return (
-    <Card className='gap-5 bg-background-z-1/30 shadow-none'>
+    <Card className='gap-5'>
       <CardHeader className='flex flex-row flex-wrap items-start justify-between gap-3'>
         <CardTitle>
           <h2 className='flex items-center gap-2 text-sm font-semibold'>
@@ -117,7 +117,7 @@ function OrderDetailsContent({ order }: { order: OrderDetailsData }) {
           },
           { label: shared('fulfillment'), icon: Truck, content: <OrderStatusBadge status={order.fulfillment} dot /> },
         ].map(({ label, icon: Icon, content }) => (
-          <Card key={label} className='gap-3 bg-background-z-1/30 py-4 shadow-none'>
+          <Card key={label} className='gap-3 py-4'>
             <CardContent className='space-y-3'>
               <p className='flex items-center gap-2 text-sm text-muted-foreground'>
                 <Icon aria-hidden='true' className='size-4' />

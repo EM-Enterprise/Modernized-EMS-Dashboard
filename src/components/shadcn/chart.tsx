@@ -4,14 +4,13 @@ import * as React from 'react'
 import * as RechartsPrimitive from 'recharts'
 import { cn } from '@/lib/Shared/utils'
 
-// Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: '', dark: '.dark' } as const
+type ChartTheme = 'light' | 'dark'
 
 export type ChartConfig = {
   [k in string]: {
     label?: React.ReactNode
     icon?: React.ComponentType
-  } & ({ color?: string; theme?: never } | { color?: never; theme: Record<keyof typeof THEMES, string> })
+  } & ({ color?: string; theme?: never } | { color?: never; theme: Record<ChartTheme, string> })
 }
 
 type ChartContextProps = {
@@ -70,20 +69,16 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
+        __html: `
+[data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color
+    const color = itemConfig.theme ? `light-dark(${itemConfig.theme.light}, ${itemConfig.theme.dark})` : itemConfig.color
     return color ? `  --color-${key}: ${color};` : null
   })
   .join('\n')}
 }
 `,
-          )
-          .join('\n'),
       }}
     />
   )
@@ -164,16 +159,20 @@ function ChartTooltipContent({
                     ) : (
                       !hideIndicator && (
                         <div
-                          className={cn('shrink-0 rounded-[2px] border-border bg-(--color-bg)', {
-                            'size-2.5': indicator === 'dot',
-                            'w-1': indicator === 'line',
-                            'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
-                            'my-0.5': nestLabel && indicator === 'dashed',
-                          })}
+                          className={cn(
+                            // The series border color is distinct from the theme border token.
+                            'shrink-0 rounded-[2px] border-(--indicator-border) bg-(--color-bg)',
+                            {
+                              'size-2.5': indicator === 'dot',
+                              'w-1': indicator === 'line',
+                              'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
+                              'my-0.5': nestLabel && indicator === 'dashed',
+                            },
+                          )}
                           style={
                             {
                               '--color-bg': indicatorColor,
-                              '--color-border': indicatorColor,
+                              '--indicator-border': indicatorColor,
                             } as React.CSSProperties
                           }
                         />
