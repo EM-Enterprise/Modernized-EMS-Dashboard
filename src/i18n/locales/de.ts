@@ -28,7 +28,8 @@ export default {
   Components: {
     Sidebar: {
       home: 'Startseite',
-      orders: 'Bestellungen'
+      orders: 'Bestellungen',
+      showcase: 'Komponenten Vorschau'
     },
     ConfirmationDialog: {
       default_title: 'Bist du absolut sicher?',
