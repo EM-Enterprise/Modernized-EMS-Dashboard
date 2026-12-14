@@ -5,6 +5,7 @@ import OrdersTable from '@/src/components/orders/OrdersTable'
 import { SimpleButton as Button } from '@/src/components/shadcn/button'
 import PageHeading from '@/src/components/Shared/PageHeading'
 import { getCurrentLocale, getScopedI18n } from '@/src/i18n/server-localization'
+import { getOrdersTableRows } from '@/src/lib/orders/getOrdersTableRows'
 import { getWoocommerceOrdersByPage } from '@/src/lib/orders/getWoocommerceOrders'
 export const dynamic = 'force-dynamic'
 
@@ -40,7 +41,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </Button>
         </div>
       )}
-      <OrdersTable key={customerId ?? 'all'} initialOrders={orders.map(toOrderRow)} initialHasMore={hasMore} customerId={customerId} />
+      <OrdersTable key={customerId ?? 'all'} initialOrders={await getOrdersTableRows(orders)} initialHasMore={hasMore} customerId={customerId} />
     </>
   )
 }

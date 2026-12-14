@@ -12,14 +12,33 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/shadcn/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/shadcn/tooltip'
 import { useCurrentLocale, useScopedI18n } from '@/src/i18n/client-localization'
+import type { OrdersTableRow } from '@/src/lib/orders/getOrdersTableRows'
 import { loadOrdersAction } from '@/src/lib/orders/loadOrdersAction'
 import type { OrderRow } from './order-row'
+import { OrderActionsMenu } from './OrderActions'
+import { OrderActionsProvider, useOrderActions } from './OrderActionsProvider'
 import OrderStatusBadge, { orderStatusLabelKey } from './OrderStatusBadge'
+import { CustomerRegisteredBadge } from './OrderStatusBadges'
 import PaymentMethodIcon from './PaymentMethodIcon'
 
 const views = ['all', 'unfulfilled', 'unpaid', 'open', 'closed', 'localDelivery'] as const
 type View = (typeof views)[number]
 const fulfilled = (order: OrderRow) => ['shipped', 'delivered', 'no-shipping-needed'].includes(order.fulfillment)
+
+function CustomerStateCell() {
+  const { orderStatus, isRefreshing } = useOrderActions()
+  return <CustomerRegisteredBadge orderStatus={orderStatus} isRefreshing={isRefreshing} />
+}
+
+function ActionsCell({ number }: { number: OrderRow['number'] }) {
+  const { actions } = useOrderActions()
+  const t = useScopedI18n('Orders')
+  return (
+    <div className='flex justify-end'>
+      <OrderActionsMenu actions={actions} compact label={t('orderActions', { number })} />
+    </div>
+  )
+}
 
 function Filter({
   label,
@@ -52,7 +71,7 @@ function Filter({
   )
 }
 
-export default function OrdersTable({ initialOrders, initialHasMore, customerId }: { initialOrders: OrderRow[]; initialHasMore: boolean; customerId?: number }) {
+export default function OrdersTable({ initialOrders, initialHasMore, customerId }: { initialOrders: OrdersTableRow[]; initialHasMore: boolean; customerId?: number }) {
   const t = useScopedI18n('Orders')
   const locale = useCurrentLocale()
   const [view, setView] = useState<View>('all')
@@ -61,7 +80,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
   const [payment, setPayment] = useState('all')
   const [method, setMethod] = useState('all')
   const [sorting, setSorting] = useState<SortingState>([{ id: 'date', desc: true }])
-  const [visibility, setVisibility] = useState<VisibilityState>({})
+  const [visibility, setVisibility] = useState<VisibilityState>({ fulfillment: false, tracking: false })
   const [orders, setOrders] = useState(initialOrders)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [nextPage, setNextPage] = useState(2)
@@ -152,7 +171,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
     }
   }, [hasFilters, hasMore, loadError, loadMore, filtered.length])
 
-  const columns: ColumnDef<OrderRow>[] = [
+  const columns: ColumnDef<OrdersTableRow>[] = [
     {
       accessorKey: 'number',
       header: t('orderId'),
@@ -174,6 +193,7 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
       ),
     },
     { accessorKey: 'customer', header: t('customer'), cell: ({ row }) => <span className='text-foreground'>{row.original.customer || t('guest')}</span> },
+    { id: 'customerState', header: t('customerState'), cell: () => <CustomerStateCell /> },
     {
       accessorKey: 'total',
       header: t('total'),
@@ -241,10 +261,18 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
           '—'
         ),
     },
+    {
+      id: 'actions',
+      header: () => <span className='sr-only'>{t('actions')}</span>,
+      enableHiding: false,
+      enableSorting: false,
+      cell: ({ row }) => <ActionsCell number={row.original.number} />,
+    },
   ]
   const icons: Record<string, typeof Hash> = {
     number: Hash,
     customer: UserRound,
+    customerState: UserRound,
     total: CircleDollarSign,
     itemCount: Layers,
     date: CalendarDays,
@@ -372,13 +400,15 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
               <TableBody>
                 {table.getRowModel().rows.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className='px-3 py-2.5 text-sm text-muted-foreground first:pl-6 last:pr-4'>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
+                    <OrderActionsProvider key={row.id} order={row.original} orderStatus={row.original.orderStatus}>
+                      <TableRow>
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id} className='px-3 py-2.5 text-sm text-muted-foreground first:pl-6 last:pr-4'>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </OrderActionsProvider>
                   ))
                 ) : (
                   <TableRow>

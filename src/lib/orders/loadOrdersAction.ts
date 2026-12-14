@@ -1,11 +1,11 @@
 'use server'
-import { toOrderRow } from '@/src/components/orders/order-row'
+import { getOrdersTableRows } from './getOrdersTableRows'
 import { getWoocommerceOrdersByPage } from './getWoocommerceOrders'
 
 export async function loadOrdersAction(page: number) {
   try {
     const { orders, hasMore } = await getWoocommerceOrdersByPage(page)
-    return { success: true, orders: orders.map(toOrderRow), hasMore } as const
+    return { success: true, orders: await getOrdersTableRows(orders), hasMore } as const
   } catch {
     return { success: false } as const
   }

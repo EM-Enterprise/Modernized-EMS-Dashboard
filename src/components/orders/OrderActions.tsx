@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, MoreHorizontal } from 'lucide-react'
 import { SimpleButton as Button, SimpleButtonProps } from '@/src/components/shadcn/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/src/components/shadcn/dropdown-menu'
 import { useScopedI18n } from '@/src/i18n/client-localization'
@@ -28,7 +28,7 @@ export function OrderActionButton({
   )
 }
 
-export function OrderActionsMenu({ actions }: { actions: Actions }) {
+export function OrderActionsMenu({ actions, compact = false, label }: { actions: Actions; compact?: boolean; label?: string }) {
   const t = useScopedI18n('OrderActions')
   const menuItem = (key: keyof Actions) => {
     const action: Action = actions[key]
@@ -49,9 +49,15 @@ export function OrderActionsMenu({ actions }: { actions: Actions }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type='button' variant='secondary' size='sm'>
-          {t('menu')}
-          <ChevronDown aria-hidden='true' />
+        <Button type='button' variant={compact ? 'ghost' : 'outline'} size={compact ? 'icon' : 'sm'} aria-label={compact ? label || t('menu') : undefined}>
+          {compact ? (
+            <MoreHorizontal aria-hidden='true' />
+          ) : (
+            <>
+              {t('menu')}
+              <ChevronDown aria-hidden='true' />
+            </>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' sideOffset={8} collisionPadding={8} className='w-64 max-w-[calc(100vw-2rem)]'>
