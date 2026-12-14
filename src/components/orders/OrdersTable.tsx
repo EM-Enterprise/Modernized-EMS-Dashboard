@@ -71,6 +71,8 @@ function Filter({
   )
 }
 
+const ENABLE_INFINITY_LOADING = false
+
 export default function OrdersTable({ initialOrders, initialHasMore, customerId }: { initialOrders: OrdersTableRow[]; initialHasMore: boolean; customerId?: number }) {
   const t = useScopedI18n('Orders')
   const locale = useCurrentLocale()
@@ -151,6 +153,8 @@ export default function OrdersTable({ initialOrders, initialHasMore, customerId 
   }, [orders, view, search, customer, payment, method, locale])
 
   useEffect(() => {
+    if (!ENABLE_INFINITY_LOADING) return
+
     const target = sentinel.current
     if (!target || !hasMore || loadError || typeof IntersectionObserver === 'undefined') return
 
