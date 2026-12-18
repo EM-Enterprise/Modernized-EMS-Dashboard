@@ -21,7 +21,9 @@ export default {
       root: 'Home',
       account: 'Account',
       'not-allowed': 'Not Allowed',
-      orders: 'Orders'
+      orders: 'Orders',
+      articles: 'Articles',
+      'article-buy-history': 'Article purchase history'
     }
   },
   Home: {},
@@ -37,7 +39,8 @@ export default {
   Components: {
     Sidebar: {
       home: 'Home',
-      orders: 'Orders'
+      orders: 'Orders',
+      articles: 'Articles'
     },
     ConfirmationDialog: {
       default_title: 'Are you absolutely sure?',
@@ -312,5 +315,49 @@ export default {
       submit: 'Park invoice',
       submitting: 'Parking invoice…'
     }
+  },
+  Articles: {
+    title: 'Articles',
+    description: 'Browse available register articles and select articles to analyze their purchases.',
+    id: 'ID',
+    name: 'Name',
+    code: 'Code',
+    ean: 'EAN',
+    price: 'Gross price',
+    unit: 'Unit',
+    selectAll: 'Select all visible articles',
+    selectArticle: 'Select {name}',
+    showHistory: 'Show buy history',
+    selected: '{count} selected',
+    clearSelection: 'Clear selection',
+    search: 'Search articles…',
+    columns: 'Columns',
+    sortBy: 'Sort by {column}',
+    noMatches: 'No matching articles.',
+    empty: 'No articles available.',
+    clearSearch: 'Clear search',
+    showing: '{count} of {total} articles',
+    historyTitle: 'Article purchase history',
+    historyDescription: 'Purchases per article and customer, in chronological order. Only completed sales are included; drafts and cancelled invoices are excluded.',
+    backToArticles: 'Back to articles',
+    selectedArticles: 'Selected articles',
+    articleFallback: 'Article #{id}',
+    articleNamesError: 'Article names could not be loaded. History can still be searched by article ID.',
+    from: 'Start date',
+    to: 'End date',
+    applyRange: 'Apply date range',
+    rangeHint: 'Both dates are inclusive. Dates and times use Europe/Vienna. The default range covers the last four years.',
+    invalidRange: 'Enter valid dates with the start date on or before the end date.',
+    scanning: 'Checked {count} invoices. Scanning continues; results are partial.',
+    scanComplete: 'Search complete. Checked {count} invoices.',
+    historyError: 'The invoice scan could not be completed. Results are partial. Retry to continue.',
+    retry: 'Retry',
+    noPurchases: 'No purchases of this article in this date range.',
+    noPurchasesYet: 'No purchases found so far.',
+    guest: 'Unknown customer',
+    date: 'Purchase date',
+    invoice: 'Invoice',
+    quantity: 'Quantity',
+    total: 'Article total'
   }
 } as const
