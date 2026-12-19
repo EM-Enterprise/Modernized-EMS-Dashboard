@@ -3,9 +3,14 @@
 import * as React from 'react'
 import { cn } from '@/lib/Shared/utils'
 
-function Table({ className, tableContainerRef, ...props }: React.ComponentProps<'table'> & { tableContainerRef?: React.ComponentProps<'div'>['ref'] }) {
+function Table({
+  className,
+  tableContainerRef,
+  tableContainerClassName,
+  ...props
+}: React.ComponentProps<'table'> & { tableContainerRef?: React.ComponentProps<'div'>['ref']; tableContainerClassName?: string }) {
   return (
-    <div data-slot='table-container' className='relative w-full overflow-x-auto' ref={tableContainerRef}>
+    <div data-slot='table-container' className={cn('relative w-full overflow-x-auto', tableContainerClassName)} ref={tableContainerRef}>
       <table data-slot='table' className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   )
