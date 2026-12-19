@@ -1,6 +1,6 @@
 'use server'
 
-import getMongoDBClient from '@/src/lib/auth/mongoDBClient'
+import getMongoDBClient from '@/src/lib/db/mongoDBClient'
 import _logger from '@/src/lib/log/Logger'
 import env from '@/src/lib/Shared/Env'
 import { type ArticlePurchase, type PurchaseInvoice, purchasesFromInvoice } from './purchase-history'

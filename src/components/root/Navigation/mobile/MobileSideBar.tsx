@@ -1,6 +1,5 @@
 import { ArrowDownNarrowWide } from 'lucide-react'
 import RenderSideBarItems from '@/components/root/Navigation/elements/RenderSideBarItems'
-import SidebarUserBanner from '@/components/root/Navigation/elements/SidebarUserBanner'
 import { MobileCloseButton, MobileMenubar } from '@/components/root/Navigation/mobile/MobileSidebarComponents'
 import MobileSideBarDialog from '@/components/root/Navigation/mobile/MobileSidebarDialog'
 import AppVersion from '@/components/Shared/AppVersion'
@@ -27,7 +26,6 @@ export default function MobileSideBar({ children, visibilityBreakpoints }: { vis
           </div>
 
           <div className='px-2'>
-            <SidebarUserBanner />
             <AppVersion />
           </div>
         </div>

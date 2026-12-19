@@ -1,11 +1,8 @@
 'use server'
-
 import z from 'zod'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
-import requireAuthentication from '@/src/lib/auth/requireAuthentication'
 import _logger from '@/src/lib/log/Logger'
 import { lookupParkedInvoice } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
-import env from '@/src/lib/Shared/Env'
 import { getHellocashArticles } from './invoice-parking/articles'
 import { buildParkedInvoice } from './invoice-parking/buildParkedInvoice'
 import { type ParkInvoiceInput, ParkInvoiceMappingsSchema } from './invoice-parking/schema'
@@ -13,12 +10,7 @@ import { getOrder, getOrderTaxRates, resolveHelloCashArticleId } from './invoice
 
 const logger = _logger.createModuleLogger('/' + import.meta.url.split('/').reverse().slice(0, 2).reverse().join('/')!)
 
-async function authorize() {
-  if (env.NEXT_PUBLIC_MODE !== 'development') await requireAuthentication()
-}
-
 export async function loadInvoiceMappings(orderId: number) {
-  await authorize()
   if (!Number.isSafeInteger(orderId) || orderId <= 0) throw new Error('Invalid order ID')
 
   const [order, articles] = await Promise.all([getOrder(orderId), getHellocashArticles()])
@@ -37,7 +29,6 @@ export async function loadInvoiceMappings(orderId: number) {
 export async function parkInvoiceAction(
   input: z.input<typeof ParkInvoiceMappingsSchema> | unknown,
 ): Promise<{ success: true } | { success: false; error: 'invalid' | 'duplicate' | 'lookupFailed' | 'failed'; uncertain?: boolean }> {
-  await authorize()
   const { parkInvoice } = getHellocashAPI()
   const parsedInvoiceMappings = ParkInvoiceMappingsSchema.safeParse(input)
 
