@@ -70,7 +70,7 @@ export function ArticlesTable({ articles }: { articles: ArticleResource[] }) {
       {
         accessorKey: 'name',
         size: 280,
-        header: t('name'),
+        header: t('articleName'),
         enableHiding: false,
         cell: ({ row }) => (
           <span className='block truncate font-medium text-foreground' title={row.original.name}>
