@@ -3,7 +3,6 @@ import { twMerge as tw } from 'tailwind-merge'
 import DesktopSidebarDialog from '@/components/root/Navigation/desktop/DesktopSidebarDialog'
 import SidebarHoverabilityDetection from '@/components/root/Navigation/desktop/SidebarHoverabilityDetection'
 import RenderSideBarItems from '@/components/root/Navigation/elements/RenderSideBarItems'
-import SidebarUserBanner from '@/components/root/Navigation/elements/SidebarUserBanner'
 import SidebarContentPanel from '@/components/root/Navigation/SidebarContentPanel'
 import ThemeSwitcher from '@/components/root/ThemeSwitcher'
 import AppVersion from '@/components/Shared/AppVersion'
@@ -22,7 +21,6 @@ export const DesktopSidebar = ({ className, children }: { children: React.ReactN
         <DesktopSidebarDialog visibilityBreakpoints={className}>
           <RenderSideBarItems />
 
-          <SidebarUserBanner />
           <AppVersion />
         </DesktopSidebarDialog>
 

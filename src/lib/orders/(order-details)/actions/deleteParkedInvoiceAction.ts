@@ -1,6 +1,5 @@
 'use server'
 import getHellocashAPI from '@/src/hooks/Shared/HelloCash'
-import requireAuthentication from '@/src/lib/auth/requireAuthentication'
 import _logger from '@/src/lib/log/Logger'
 import { ParkedInvoiceStatus } from '@/src/lib/orders/(status)/invoice/lookupParkedInvoice'
 
@@ -10,8 +9,6 @@ export async function deleteParkedInvoiceAction(
   id: Extract<ParkedInvoiceStatus, { state: 'found' }>['parkedInvoices'][number]['id'],
   reason: Parameters<ReturnType<typeof getHellocashAPI>['deleteParkedInvoice']>['1']['reason'] = '.',
 ) {
-  await requireAuthentication()
-
   const { deleteParkedInvoice } = getHellocashAPI()
 
   try {
