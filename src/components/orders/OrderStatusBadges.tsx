@@ -1,8 +1,7 @@
 'use client'
-
 import { Check, CircleHelp, XIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Badge } from '@/src/components/shadcn/badge'
+import { Badge, BadgeProps } from '@/src/components/shadcn/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/shadcn/tooltip'
 import { useScopedI18n } from '@/src/i18n/client-localization'
 import { CustomerRegisteredStatus } from '@/src/lib/orders/(status)/customer/lookupCustomer'
@@ -11,10 +10,34 @@ import { ParkedInvoiceStatus } from '@/src/lib/orders/(status)/invoice/lookupPar
 
 function StatusBadge({ state, children, description }: { state: CustomerRegisteredStatus['state']; children: ReactNode; description: string }) {
   const Icon = state === 'found' ? Check : state === 'missing' ? XIcon : CircleHelp
+  let variant: BadgeProps['variant'] = 'neutral'
+
+  switch (state) {
+    case 'found': {
+      variant = 'green'
+      break
+    }
+
+    case 'ambiguous': {
+      variant = 'amber'
+      break
+    }
+
+    case 'missing': {
+      variant = 'purple'
+      break
+    }
+
+    case 'incomplete':
+    case 'unavailable': {
+      variant = 'red'
+    }
+  }
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant={state === 'found' ? 'green' : 'red'} tabIndex={0} className='gap-1.5'>
+        <Badge variant={variant} tabIndex={0} className='gap-1.5'>
           <Icon aria-hidden='true' />
           {children}
         </Badge>
@@ -40,6 +63,14 @@ export function CustomerRegisteredBadge({ orderStatus, isRefreshing }: { orderSt
     return (
       <StatusBadge state='found' description={t('customerReference', { id: source.customerId })}>
         {t('found')}
+      </StatusBadge>
+    )
+  }
+
+  if (orderStatus.billing.state === 'ambiguous' || orderStatus.shipping.state === 'ambiguous') {
+    return (
+      <StatusBadge state='ambiguous' description={t('ambiguousDescription')}>
+        {t('ambiguous')}
       </StatusBadge>
     )
   }
