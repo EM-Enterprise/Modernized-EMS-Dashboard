@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle } from '@/src/components/shadcn/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/shadcn/table'
 import { useScopedI18n } from '@/src/i18n/client-localization'
 import type { CustomerPurchaseHistory } from '@/src/lib/articles/purchase-history-summary'
+import { cn } from '@/src/lib/Shared/utils'
 
 export default function CustomerPurchaseCard({ customer, articleNames, dateFormatter }: { customer: CustomerPurchaseHistory; articleNames: Map<number, string>; dateFormatter: Intl.DateTimeFormat }) {
   const t = useScopedI18n('Articles')
@@ -49,7 +50,9 @@ export default function CustomerPurchaseCard({ customer, articleNames, dateForma
                 .toSorted((a, b) => b.date.localeCompare(a.date))
                 .map((purchase) =>
                   purchase.items.map((i) => (
-                    <TableRow key={purchase.invoiceId + i.articleId} className=''>
+                    <TableRow
+                      key={purchase.invoiceId + i.articleId}
+                      className={cn(purchase.items.length >= 2 && purchase.items.indexOf(i) === purchase.items.length - 1 && 'border-b-secondary-foreground/60')}>
                       <TableCell className='w-12 pl-4 tabular-nums'>
                         <time dateTime={purchase.date}>{dateFormatter.format(new Date(purchase.date))}</time>
                       </TableCell>
