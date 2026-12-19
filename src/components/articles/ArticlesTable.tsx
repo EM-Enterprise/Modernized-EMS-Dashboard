@@ -19,16 +19,30 @@ const ArticleTableRow = memo(function ArticleTableRow({
   index,
   cells,
   selected,
+  onToggleSelection,
   measureElement,
 }: {
   id: string
   index: number
   cells: Cell<ArticleResource, unknown>[]
   selected: boolean
+  onToggleSelection: (id: string) => void
   measureElement: (node: HTMLTableRowElement | null) => void
 }) {
   return (
-    <TableRow ref={measureElement} data-article-id={id} data-index={index} aria-rowindex={index + 2} aria-selected={selected} data-state={selected ? 'selected' : undefined} className='h-11'>
+    <TableRow
+      ref={measureElement}
+      data-article-id={id}
+      data-index={index}
+      aria-rowindex={index + 2}
+      aria-selected={selected}
+      data-state={selected ? 'selected' : undefined}
+      className='h-11 cursor-pointer'
+      onClick={(event) => {
+        // Controls handle their own clicks, including checkbox keyboard activation.
+        if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [role="checkbox"]')) return
+        onToggleSelection(id)
+      }}>
       {cells.map((cell) => (
         <TableCell key={cell.id} className='h-11 overflow-hidden px-3 py-0 text-sm text-ellipsis text-muted-foreground first:pl-6 last:pr-4'>
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -45,6 +59,9 @@ export function ArticlesTable({ articles }: { articles: ArticleResource[] }) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'name', desc: false }])
   const [visibility, setVisibility] = useState<VisibilityState>({ ean_code: false })
   const [selection, setSelection] = useState<RowSelectionState>({})
+  const toggleSelection = useCallback((id: string) => {
+    setSelection((current) => ({ ...current, [id]: !current[id] }))
+  }, [])
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase(locale)
     return articles.filter((article) => [article.name, article.short_name, article.code, article.ean_code, String(article.id)].some((value) => value.toLocaleLowerCase(locale).includes(query)))
@@ -272,7 +289,17 @@ export function ArticlesTable({ articles }: { articles: ArticleResource[] }) {
                 )}
                 {virtualRows.map((virtualRow) => {
                   const row = rows[virtualRow.index]
-                  return <ArticleTableRow key={row.id} id={row.id} index={virtualRow.index} cells={row.getVisibleCells()} selected={row.getIsSelected()} measureElement={virtualizer.measureElement} />
+                  return (
+                    <ArticleTableRow
+                      key={row.id}
+                      id={row.id}
+                      index={virtualRow.index}
+                      cells={row.getVisibleCells()}
+                      selected={row.getIsSelected()}
+                      onToggleSelection={toggleSelection}
+                      measureElement={virtualizer.measureElement}
+                    />
+                  )
                 })}
                 {paddingBottom > 0 && (
                   <TableRow aria-hidden='true' className='border-0'>
